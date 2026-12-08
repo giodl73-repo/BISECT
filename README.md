@@ -3,7 +3,7 @@
 **Series:** [Election Systems](https://github.com/giodl73-repo/giodl73-repo/blob/main/series/election-systems.md).
 
 **Review roles:** This repo uses
-[ROLES](https://github.com/giodl73-repo/ROLES), the `.roles` convention for
+[ROLES](https://github.com/giodl73-repo/CHARTER/tree/main/projects/roles), the `.roles` convention for
 repository-local review panels.
 
 ## Show someone (start here)
@@ -46,16 +46,16 @@ RLINE — kernels ────┤                                               
 
 | Repo | Responsibility |
 |------|----------------|
-| [RLINE](https://github.com/giodl73-repo/RLINE) | Product-neutral graph, context, statistics, optimization, and history kernels. |
-| [RPLAN](https://github.com/giodl73-repo/RPLAN) | Portable district-plan representation, interchange, hashing, and audit certificates. |
-| [RCOUNT](https://github.com/giodl73-repo/RCOUNT) | Election-count package verification, reconciliation, aggregation, and audit replay. |
+| [RLINE](https://github.com/giodl73-repo/GRAPH/tree/main/projects/rline) | Product-neutral graph, context, statistics, optimization, and history kernels. |
+| [RPLAN](https://github.com/giodl73-repo/GRAPH/tree/main/projects/rplan) | Portable district-plan representation, interchange, hashing, and audit certificates. |
+| [RCOUNT](https://github.com/giodl73-repo/GRAPH/tree/main/projects/rcount) | Election-count package verification, reconciliation, aggregation, and audit replay. |
 | **BISECT** | Redistricting generation, analysis, maps, reports, verification, and research workflows. |
 
 Reusable contracts move outward into RLINE, RPLAN, or RCOUNT; BISECT retains
 application policy, algorithms, maps, reports, and research.
 
 BISECT currently carries an embedded RCOUNT crate snapshot. RCOUNT's
-[family contract](https://github.com/giodl73-repo/RCOUNT/blob/master/docs/family-contract.md)
+[family contract](https://github.com/giodl73-repo/GRAPH/blob/main/projects/rcount/docs/family-contract.md)
 is the upstream compatibility and migration authority for that snapshot;
 BISECT's application and legal-policy boundaries remain local.
 
