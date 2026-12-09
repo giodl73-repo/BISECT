@@ -113,3 +113,16 @@ boundaries before following individual trace rows.
 ## Change Control
 
 Future baseline changes must update this file in the same change as the source document. If an ID is superseded, retired, split, or merged, the disposition must name the old ID, new ID if any, rationale, affected WPs, and validation impact.
+
+## Specification unknowns and dispositions
+
+| ID | Trace destination | Evidence boundary |
+|---|---|---|
+| SPEC-UNK-001 | [Package specification register](PACKAGE_SPEC_REGISTER.md) and WP-002/WP-004 | Schema and canonicalization are owned by the individual package contracts. |
+| SPEC-UNK-002 | [Artifact publication policy](ARTIFACT_PUBLICATION_POLICY.md) and DCR-004 | The policy governs review and custody. Individual bundle acceptance follows its release gate. |
+| SPEC-UNK-003 | [Paper evidence inventory](PAPER_EVIDENCE_INVENTORY.md) and WP-005 | Use each paper's recorded evidence status and gaps. |
+| SPEC-UNK-004 | WP-002 interfaces, WP-008 operator guide, and DCR-002 | The recorded smoke covers only its declared commands and configuration. |
+| SPEC-UNK-005 | WP-003 and [reproducibility run](REPRODUCIBILITY_RUN.md) | Preserve historical provenance gaps and require the DCR-007 gate for clean replay claims. |
+| SPEC-UNK-006 | [First live baseline-maintenance wave](../../context/waves/2026-06-01-vtrace-baseline-maintenance/CLOSE.md) | The wave records a bounded internal adoption. |
+| SPEC-UNK-007 | [Import compatibility matrix](IMPORT_COMPATIBILITY.md) and DCR-001/DCR-005 | Fixture-backed compatibility is limited to the declared formats and versions. |
+| SPEC-UNK-008 | [Release gate register](RELEASE_GATE_REGISTER.md) and DCR-001 through DCR-007 | Internal engineering closure carries the existing public, legal, and reproducibility restrictions. |

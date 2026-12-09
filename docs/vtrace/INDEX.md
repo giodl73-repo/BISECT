@@ -32,6 +32,7 @@ record, clean reproducibility certificate, or official certification.
 |---|---|
 | `TRACE.md` | Trace-control spine from mission through DCRs and S6 transition controls. |
 | `REVIEW.md` | Review-gate ledger and dispositions. |
+| `VERIFICATION.md` | Verification evidence index and outstanding acceptance gates. |
 | `STAGE_EXECUTION.md` | Stage board and evidence ledger. |
 | `IMPORT_COMPATIBILITY.md` | Import/export compatibility matrix and fixture-backed claim limits. |
 | `RELEASE_SMOKE_BUNDLE.md` | L1 VT release-smoke scope and evidence. |
