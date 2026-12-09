@@ -322,7 +322,7 @@ then publish with cross-platform no-clobber semantics. Existing valid or unknown
 user files must never be replaced. Retrying after interruption must be safe.
 
 **Status:** SOLVED
-**Structural remedy:** `copy_checked` now stages, verifies and publishes with
+**Structural solution:** `copy_checked` now stages, verifies and publishes with
 no-clobber semantics. Injected interruption leaves no canonical partial file;
 racing publication cannot overwrite another writer's destination.
 **Test:** `test_data_vault_failures.py::FailureTests::test_interrupted_admission_retries_without_partial_destination`
@@ -343,7 +343,7 @@ selector validation and a strict readiness result with nonzero exit on missing
 or stale links. Any repair must distinguish owned links from real user folders.
 
 **Status:** SOLVED
-**Structural remedy:** Action-specific parsers reject unused options; full State
+**Structural solution:** Action-specific parsers reject unused options; full State
 validation rejects unknown selections; incomplete links return nonzero and
 explicit repair is restricted to tool-owned links.
 **Tests:** `test_cli_rejects_inapplicable_options_before_io`,
@@ -367,7 +367,7 @@ and catalog hashes, executed source identities, resolved command, environment
 and subordinate manifest/log hashes. Validate receipt completeness in tests.
 
 **Status:** SOLVED
-**Structural remedy:** Versioned v2 admission receipt binds wrapper/helper,
+**Structural solution:** Versioned v2 admission receipt binds wrapper/helper,
 catalog/input/profile identities, command/State, runtime/native dependencies,
 thread controls and manifest/report/log hashes. Missing builder evidence prevents
 admission; output identity remains checked independently.

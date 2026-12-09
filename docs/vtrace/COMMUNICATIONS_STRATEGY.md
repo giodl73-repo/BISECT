@@ -116,3 +116,11 @@ When a communications change alters evidence posture, update
 `STAGE_EXECUTION.md`, `TRACE.md`, `CODE_RIGOR.md`, and `REVIEW.md` in the same
 change. If the change only rephrases text while preserving posture, cite this
 strategy and the relevant source control in the commit or pulse record.
+
+## Registered documentation surfaces
+
+| Surface ID | Source IDs | Audience | User Question | Generated Docs | Cadence | Owner | Status |
+|---|---|---|---|---|---|---|---|
+| COMMS-OVERVIEW-001 | REQ-001 / REQ-026 / REQ-032 | Maintainers, public reviewers | What does BISECT do, and what can I infer from its outputs? | [Repository README](../../README.md) | On changes to scope, status, or public claims | Maintainers with COMMONS review | Controlled by the README channel rule |
+| COMMS-OPERATIONS-001 | REQ-026 / REQ-032 / DCR-003 | Operators | How do I run the documented workflow and inspect the evidence? | [External walkthrough packet](EXTERNAL_WALKTHROUGH.md) | On workflow, prerequisites, or evidence changes | Maintainers with COMMONS review | External-user L2 remains open |
+| COMMS-RESEARCH-001 | REQ-005 / REQ-024 / REQ-025 / REQ-026 | Researchers and public reviewers | Which papers can I cite, and with what limitations? | [Paper evidence inventory](PAPER_EVIDENCE_INVENTORY.md) | On paper, quantitative claim, or evidence changes | Research maintainers with DATUM and SCALE review | Evidence posture varies by paper |
