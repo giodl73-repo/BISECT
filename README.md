@@ -1,4 +1,23 @@
-# bisect — Algorithmic Redistricting
+# BISECT — Algorithmic Redistricting
+
+How could a legislature or redistricting commission draw a candidate map
+that staff and the public can retrace? BISECT turns Census geography and
+population into reviewable congressional and state-legislative districting
+experiments. It brings generation, analysis, maps, and evidence into one
+research workflow.
+
+<a href="#bisection-rounds--minnesota-8-districts-3-rounds"><img src="docs/figures/minnesota_round_3.png" alt="BISECT Minnesota research map with eight numbered regions after the third splitting round" width="430"></a>
+
+*The Minnesota example shows one result of recursive bisection. Select it
+to see how the regions emerge over all three rounds.*
+
+A reviewer can ask which inputs and rules produced the boundaries, how
+the populations compare, and where the algorithm made a split. Use the
+[research showcase](SHOWCASE.md) for a tour, or follow the
+[Vermont 2020 walkthrough](examples/vermont-2020-walkthrough/) to run the
+pipeline on a one-district example. The map and analysis give a deliberating
+body evidence to work with. The body still owns its criteria, public process,
+and final decision.
 
 **Series:** [Election Systems](https://github.com/giodl73-repo/giodl73-repo/blob/main/series/election-systems.md).
 
