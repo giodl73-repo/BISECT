@@ -8,3 +8,6 @@ description = "Reusable deterministic numeric and linear algebra kernels for civ
 
 [dependencies]
 thiserror.workspace = true
+
+[package.metadata.bick]
+role = "kit"

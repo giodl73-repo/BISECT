@@ -10,3 +10,5 @@ description = "Reusable deterministic statistical kernels for civic analysis pro
 rand.workspace = true
 thiserror.workspace = true
 
+[package.metadata.bick]
+role = "kit"
