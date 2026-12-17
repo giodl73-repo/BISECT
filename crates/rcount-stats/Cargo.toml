@@ -9,3 +9,6 @@ description = "Deterministic statistical primitives for RCOUNT audit replay"
 [dependencies]
 serde.workspace = true
 thiserror.workspace = true
+
+[package.metadata.bick]
+role = "kit"
