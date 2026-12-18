@@ -10,6 +10,7 @@ description = "Exact redistricting via Integer Linear Programming — generates 
 role = "implementation"
 
 [dependencies]
+bisect-ilp-contract = { path = "../bisect-ilp-contract" }
 bisect-schedule = { path = "../bisect-schedule" }
 rgraph-core = { path = "../rgraph-core" }
 sha2.workspace = true

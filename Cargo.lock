@@ -372,6 +372,7 @@ version = "0.1.0"
 name = "bisect-ilp"
 version = "0.1.0"
 dependencies = [
+ "bisect-ilp-contract",
  "bisect-schedule",
  "rgraph-core",
  "rplan-audit",
@@ -380,6 +381,14 @@ dependencies = [
  "serde_json",
  "sha2",
  "thiserror 2.0.18",
+]
+
+[[package]]
+name = "bisect-ilp-contract"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -490,6 +499,7 @@ dependencies = [
  "bisect-core",
  "bisect-ensemble",
  "bisect-ilp",
+ "bisect-ilp-contract",
  "bisect-schedule",
  "bisect-smc",
  "clap",
