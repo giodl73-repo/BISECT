@@ -7,8 +7,9 @@
 pub mod adaptive_evidence;
 pub mod chain;
 pub mod hierarchy;
-pub mod rebalance;
 pub mod resolution_evidence;
 pub mod seeds;
+
+pub use rgraph_core::rebalance;
 
 pub use chain::{MultiScaleChain, MultiScaleConfig, MultiScaleError};
