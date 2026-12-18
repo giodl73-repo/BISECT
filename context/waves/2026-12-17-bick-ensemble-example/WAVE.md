@@ -47,3 +47,15 @@ supply the sampler for each short-burst entry point.
 Locked offline validation passed 17 short-burst tests with two ignored.
 The locked native CLI test build and WASM compile check passed. The
 runner still has a direct Ensemble dependency for the other sampler modes.
+
+## Multiscale ReCom chain contract
+
+On base d4b441be, the CLI and WASM entry points supply Ensemble's
+ReCom chain factory to standard and adaptive multiscale search. The
+runner still owns fine/coarse transitions and its selected RNG. The
+contract keeps chain calls statically dispatched. Rust callers now
+supply the chain factory.
+
+Locked offline validation passed 15 multiscale tests and 107 Ensemble
+tests, plus CLI test compilation and the WASM check. BICK now points
+to forest_recom.rs and merge_split.rs for the remaining Ensemble edge.

@@ -9,6 +9,7 @@ fn multiscale_adaptive_missing_geoids_returns_err() {
     let ew = HashMap::new();
     let cfg = AdaptiveConfig::default();
     let result = run_multiscale_adaptive(
+        bisect_ensemble::recom::multiscale_chain,
         &adj,
         &pop,
         &ew,
@@ -44,6 +45,7 @@ fn multiscale_adaptive_alpha_trace_length() {
         ..AdaptiveConfig::default()
     };
     let (_, result) = run_multiscale_adaptive(
+        bisect_ensemble::recom::multiscale_chain,
         &adj,
         &pop,
         &ew,
@@ -80,6 +82,7 @@ fn multiscale_adaptive_adapt_interval_gt_steps_no_adaptation() {
         ..AdaptiveConfig::default()
     };
     let (_, result) = run_multiscale_adaptive(
+        bisect_ensemble::recom::multiscale_chain,
         &adj,
         &pop,
         &ew,
@@ -117,6 +120,7 @@ fn multiscale_adaptive_deterministic() {
         ..AdaptiveConfig::default()
     };
     let (plan1, res1) = run_multiscale_adaptive(
+        bisect_ensemble::recom::multiscale_chain,
         &adj,
         &pop,
         &ew,
@@ -131,6 +135,7 @@ fn multiscale_adaptive_deterministic() {
     )
     .expect("first run must succeed");
     let (plan2, res2) = run_multiscale_adaptive(
+        bisect_ensemble::recom::multiscale_chain,
         &adj,
         &pop,
         &ew,

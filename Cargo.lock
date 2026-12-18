@@ -358,6 +358,9 @@ dependencies = [
 [[package]]
 name = "bisect-ensemble-contract"
 version = "0.1.0"
+dependencies = [
+ "rand",
+]
 
 [[package]]
 name = "bisect-flow"
