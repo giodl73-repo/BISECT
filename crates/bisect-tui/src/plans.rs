@@ -15,7 +15,7 @@ pub fn discover_plans(output_base: &str, version: &str, year: &str) -> Vec<PlanS
         return Vec::new();
     };
 
-    let registry = bisect_cli::policy::LocationRegistry::load();
+    let registry = bisect_data::policy::LocationRegistry::load();
 
     let mut plans: Vec<PlanSummary> = entries
         .filter_map(|e| e.ok())
@@ -33,7 +33,7 @@ pub fn discover_plans(output_base: &str, version: &str, year: &str) -> Vec<PlanS
 /// Read a single plan directory.
 fn read_plan(
     plan_dir: &Path,
-    registry: &bisect_cli::policy::LocationRegistry,
+    registry: &bisect_data::policy::LocationRegistry,
 ) -> Option<PlanSummary> {
     // Read manifest.json
     let manifest_path = plan_dir.join("manifest.json");
