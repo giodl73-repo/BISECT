@@ -184,6 +184,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
 
 [[package]]
+name = "bisect-adjacency"
+version = "0.1.0"
+dependencies = [
+ "thiserror 2.0.18",
+]
+
+[[package]]
 name = "bisect-analysis"
 version = "0.1.0"
 dependencies = [
@@ -313,6 +320,7 @@ name = "bisect-data"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "bisect-adjacency",
  "bisect-core",
  "csv",
  "geo 0.28.0",
@@ -483,8 +491,8 @@ dependencies = [
 name = "bisect-runner"
 version = "0.1.0"
 dependencies = [
+ "bisect-adjacency",
  "bisect-core",
- "bisect-data",
  "bisect-ensemble",
  "bisect-ilp",
  "bisect-multiscale",
