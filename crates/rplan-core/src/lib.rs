@@ -4,6 +4,9 @@ use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use thiserror::Error;
 
+mod lineage;
+pub use lineage::{AlgorithmLineage, AuditError};
+
 pub const DISTRICT_PLAN_SCHEMA_VERSION: &str = "district-plan-v1";
 pub const RCTX_VERSION: &str = "0.1";
 
