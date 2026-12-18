@@ -1,21 +1,5 @@
 use crate::*;
 
-pub(crate) fn canonicalize_value(value: &Value) -> Value {
-    match value {
-        Value::Array(values) => Value::Array(values.iter().map(canonicalize_value).collect()),
-        Value::Object(map) => {
-            let mut sorted = Map::new();
-            let mut keys: Vec<_> = map.keys().collect();
-            keys.sort();
-            for key in keys {
-                sorted.insert(key.clone(), canonicalize_value(&map[key]));
-            }
-            Value::Object(sorted)
-        }
-        other => other.clone(),
-    }
-}
-
 pub(crate) fn validate_contest(contest: &Contest) -> Result<(), RcountCoreError> {
     let mut seen = BTreeSet::new();
     for selection in contest.selections.iter() {
