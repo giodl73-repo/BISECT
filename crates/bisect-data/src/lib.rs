@@ -3,8 +3,11 @@ pub mod bridge;
 pub mod demographics;
 pub mod enacted;
 pub mod fiedler;
+pub mod manifest;
 pub mod pl94;
+pub mod policy;
 pub mod projection;
+pub mod registry;
 pub mod serialize;
 pub mod tiger;
 
