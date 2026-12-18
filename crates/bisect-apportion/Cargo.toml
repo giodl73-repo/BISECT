@@ -33,3 +33,6 @@ default = ["c-ffi"]
 
 [dev-dependencies]
 # unit tests only — no extra deps needed
+
+[package.metadata.bick]
+role = "implementation"
