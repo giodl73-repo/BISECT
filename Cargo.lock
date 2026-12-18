@@ -337,7 +337,7 @@ name = "bisect-ensemble"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "bisect-data",
+ "bisect-adjacency",
  "csv",
  "metis-core",
  "rand",
