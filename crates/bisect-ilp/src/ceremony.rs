@@ -13,7 +13,7 @@ use crate::{
     CertifiedBisectionTree, CertifiedSplitArtifacts, CertifiedSplitError, CertifiedSplitResult,
     CertifiedTreeError,
 };
-use bisect_core::BisectionTree;
+use bisect_schedule::BisectionTree;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 use thiserror::Error;
