@@ -19,9 +19,7 @@ bisect-local-search = { path = "../bisect-local-search" }
 bisect-data      = { path = "../bisect-data" }
 bisect-ilp       = { path = "../bisect-ilp" }
 metis-core       = { workspace = true }
-bisect-ensemble  = { path = "../bisect-ensemble" }
 bisect-pareto    = { path = "../bisect-pareto" }
-bisect-multiscale = { path = "../bisect-multiscale" }
 bisect-smc       = { path = "../bisect-smc" }
 rand.workspace = true
 # default-features = false: c-ffi inclusion is controlled by our own feature below.
@@ -34,7 +32,6 @@ rplan-audit      = { path = "../rplan-audit" }
 rplan-core       = { path = "../rplan-core" }
 rplan-io         = { path = "../rplan-io" }
 rgraph-core      = { path = "../rgraph-core" }
-rmath-core       = { path = "../rmath-core" }
 fletch-core      = { workspace = true }
 # metis is only compiled when the c-ffi-engine feature is enabled.
 metis            = { workspace = true, optional = true }

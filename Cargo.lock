@@ -229,12 +229,10 @@ dependencies = [
  "bisect-column",
  "bisect-core",
  "bisect-data",
- "bisect-ensemble",
  "bisect-flow",
  "bisect-ilp",
  "bisect-local-search",
  "bisect-map",
- "bisect-multiscale",
  "bisect-pareto",
  "bisect-report",
  "bisect-runner",
@@ -255,7 +253,6 @@ dependencies = [
  "rayon",
  "reqwest",
  "rgraph-core",
- "rmath-core",
  "rplan-audit",
  "rplan-core",
  "rplan-io",
@@ -406,7 +403,6 @@ dependencies = [
 name = "bisect-multiscale"
 version = "0.1.0"
 dependencies = [
- "bisect-ensemble",
  "rand",
  "rayon",
  "rgraph-core",
@@ -523,7 +519,6 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "bisect-data",
- "bisect-report",
  "crossterm 0.28.1",
  "ratatui",
  "serde",
@@ -3380,7 +3375,6 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
- "rhist-core",
  "rhist-io",
  "serde",
  "serde_json",
