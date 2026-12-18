@@ -16,3 +16,6 @@ thiserror.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
+
+[package.metadata.bick]
+role = "implementation"

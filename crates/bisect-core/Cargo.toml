@@ -18,3 +18,6 @@ csv.workspace = true
 
 [dev-dependencies]
 # no extra deps needed for unit tests
+
+[package.metadata.bick]
+role = "implementation"

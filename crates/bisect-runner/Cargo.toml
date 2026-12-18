@@ -34,3 +34,6 @@ default = ["c-ffi-engine"]
 [dev-dependencies]
 bisect-core = { path = "../bisect-core" }
 tempfile = "3"
+
+[package.metadata.bick]
+role = "implementation"
