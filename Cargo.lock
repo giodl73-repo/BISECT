@@ -513,7 +513,7 @@ version = "0.1.0"
 name = "bisect-smc"
 version = "0.1.0"
 dependencies = [
- "bisect-ensemble",
+ "bisect-spanning",
  "libm",
  "rand",
  "rand_chacha",
