@@ -11,7 +11,7 @@ use crate::app::{CheckStatus, DoctorCheck, DoctorState};
 
 /// Run all doctor checks against the LocationRegistry and return the list.
 pub fn run_checks(location: &str, chamber: &str, year: &str) -> Vec<DoctorCheck> {
-    let registry = bisect_cli::policy::LocationRegistry::load();
+    let registry = bisect_data::policy::LocationRegistry::load();
     let mut checks = Vec::new();
 
     // 1. has_location
@@ -84,7 +84,7 @@ pub fn run_checks(location: &str, chamber: &str, year: &str) -> Vec<DoctorCheck>
     }
 
     // 4. chamber_balance_tolerance
-    let tol = bisect_cli::runner::chamber_balance_tolerance(location, chamber);
+    let tol = bisect_data::policy::chamber_balance_tolerance(location, chamber);
     checks.push(DoctorCheck {
         status: CheckStatus::Info,
         message: format!("Balance tolerance for '{chamber}': {:.1}%", tol * 100.0),

@@ -15,7 +15,7 @@ pub struct Paths {
     pub engine: PathBuf,
     pub data: PathBuf,
     pub source_outputs: PathBuf,
-    pub manifest: bisect_cli::fetch::Manifest,
+    pub manifest: bisect_data::manifest::Manifest,
 }
 
 impl Paths {
@@ -23,7 +23,7 @@ impl Paths {
         let manifest_path = std::env::var_os("BISECT_MANIFEST")
             .map(PathBuf::from)
             .unwrap_or_else(|| root.join("data/manifest.json"));
-        let manifest: bisect_cli::fetch::Manifest =
+        let manifest: bisect_data::manifest::Manifest =
             serde_json::from_slice(&std::fs::read(manifest_path)?)?;
         let resolve = |p: &str| {
             let p = PathBuf::from(p);
@@ -113,7 +113,7 @@ impl Paths {
                 || (geo.is_file() && (year == "2000" || pop.is_file())))
     }
     pub fn catalog(&self) -> Value {
-        let policy = bisect_cli::policy::LocationRegistry::load();
+        let policy = bisect_data::policy::LocationRegistry::load();
         let states: Vec<_> = self.codes().into_iter().map(|code| {
             let state = &self.manifest.states[&code];
             let years: Vec<_> = ["2000", "2010", "2020"].into_iter().map(|year| {
@@ -125,7 +125,7 @@ impl Paths {
         json!({"states":states,"engine_available":self.engine.is_file(),"structures":crate::model::STRUCTURES,"weights":crate::model::WEIGHTS,"searches":crate::model::SEARCHES,"search_compatibility":crate::model::STRUCTURES.iter().map(|s| ((*s).to_owned(),crate::model::supported_searches(s))).collect::<std::collections::BTreeMap<_,_>>(),"resolution":"tract","population_source":"total","execution":"heuristic","data_root":self.data,"store":self.store})
     }
     pub fn district_count(&self, code: &str, year: &str, chamber: &str) -> Result<usize> {
-        bisect_cli::policy::LocationRegistry::load()
+        bisect_data::policy::LocationRegistry::load()
             .chamber_districts(code, chamber, year)
             .or_else(|| {
                 if chamber == "congressional" {
