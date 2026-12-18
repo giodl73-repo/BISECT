@@ -7,7 +7,6 @@ license.workspace = true
 description = "Compactness metrics and VRA analysis for redistricting outputs"
 
 [dependencies]
-bisect-core = { path = "../bisect-core" }
 rgraph-core = { path = "../rgraph-core" }
 rstat-core = { path = "../rstat-core" }
 rmath-core = { path = "../rmath-core" }

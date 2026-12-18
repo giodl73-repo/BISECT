@@ -188,7 +188,6 @@ name = "bisect-analysis"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "bisect-core",
  "clap",
  "csv",
  "geo 0.28.0",
@@ -313,7 +312,6 @@ name = "bisect-data"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "bisect-core",
  "csv",
  "geo 0.28.0",
  "geo-types 0.7.19",
