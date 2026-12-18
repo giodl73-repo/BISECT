@@ -7,6 +7,7 @@ license.workspace = true
 description = "Core redistricting algorithm — graph partitioning, bisection tree, VRA edge weights"
 
 [dependencies]
+bisect-geography = { path = "../bisect-geography" }
 bisect-schedule = { path = "../bisect-schedule" }
 rayon.workspace = true
 serde.workspace = true

@@ -304,6 +304,7 @@ name = "bisect-core"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "bisect-geography",
  "bisect-schedule",
  "csv",
  "rayon",
@@ -361,6 +362,10 @@ dependencies = [
  "sha2",
  "thiserror 2.0.18",
 ]
+
+[[package]]
+name = "bisect-geography"
+version = "0.1.0"
 
 [[package]]
 name = "bisect-ilp"
@@ -464,7 +469,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "base64",
- "bisect-core",
+ "bisect-geography",
  "chrono",
  "csv",
  "geo 0.28.0",
