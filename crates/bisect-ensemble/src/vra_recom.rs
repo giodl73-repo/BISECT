@@ -261,6 +261,30 @@ impl VraRecomChain {
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
+impl bisect_ensemble_contract::PairedChain for VraRecomChain {
+    type Step = Option<usize>;
+
+    fn assignment(&self) -> &[u32] {
+        &self.inner.assignment
+    }
+
+    fn advance<R: rand::Rng>(&mut self, forward: &mut R, reverse: &mut R) -> Self::Step {
+        let record = self.step_portable(forward, reverse);
+        record.accepted.then_some(record.inner.cut_edges)
+    }
+}
+
+impl bisect_ensemble_contract::VraChain for VraRecomChain {
+    fn counters(&self) -> bisect_ensemble_contract::VraCounters {
+        bisect_ensemble_contract::VraCounters {
+            proposals: self.steps_taken,
+            accepted_moves: self.steps_accepted,
+            mh_rejections: self.mh_rejections,
+            minority_rejections: self.vra_rejections,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

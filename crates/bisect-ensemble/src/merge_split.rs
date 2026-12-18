@@ -318,6 +318,19 @@ fn collect_balanced_cuts(
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
+impl bisect_ensemble_contract::PairedChain for MergeSplitChain {
+    type Step = bool;
+
+    fn assignment(&self) -> &[u32] {
+        &self.assignment
+    }
+
+    fn advance<R: rand::Rng>(&mut self, forward: &mut R, reverse: &mut R) -> Self::Step {
+        let record = self.step_portable(forward, reverse);
+        record.accepted
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

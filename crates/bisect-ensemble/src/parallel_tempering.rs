@@ -268,6 +268,57 @@ impl ParallelTemperingChain {
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
+/// Run the portable tempering schedule and select from the cold chain.
+pub fn sample_parallel_tempering(
+    request: bisect_ensemble_contract::ParallelTemperingRequest,
+) -> Vec<u32> {
+    use rand_chacha::ChaCha12Rng;
+    let bisect_ensemble_contract::ParallelTemperingRequest {
+        adjacency: local_adj,
+        population: pop,
+        initial_assignment,
+        districts,
+        cold_tolerance,
+        hot_tolerance,
+        replicas: n_replicas,
+        swap_interval,
+        seed: base_seed,
+        steps,
+        percentile: p,
+    } = request;
+    // 4. Construct the chain.
+    let mut chain = ParallelTemperingChain::new(
+        local_adj,
+        pop,
+        initial_assignment,
+        districts,
+        cold_tolerance,
+        hot_tolerance,
+        n_replicas,
+        swap_interval,
+    );
+
+    // 5. Run `steps` steps.
+    for step in 1..=steps {
+        // Build per-replica (rng_fwd, rng_rev) pairs.
+        let mut rng_replicas: Vec<(ChaCha12Rng, ChaCha12Rng)> = (0..n_replicas)
+            .map(|i| {
+                let rseed = replica_seed(base_seed, i as u32, step as u64);
+                replica_rngs_with(rseed)
+            })
+            .collect();
+
+        // Swap RNG: pair index 0 covers all adjacent swaps for this step.
+        let sseed = swap_seed(base_seed, step as u64, 0u32);
+        let mut rng_swap = ChaCha12Rng::seed_from_u64(sseed);
+
+        chain.step_portable(&mut rng_replicas, &mut rng_swap);
+    }
+
+    // 6. Select plan from cold chain at percentile p.
+    chain.select_plan(p)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

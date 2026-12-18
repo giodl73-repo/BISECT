@@ -2642,6 +2642,7 @@ fn run_single_state(cfg: &StateConfig) -> Result<(), String> {
                             ),
                         );
                         run_forest_recom(
+                            bisect_ensemble::forest_recom::ForestRecomChain::new,
                             &graph.adjacency,
                             &vwgt,
                             &edge_weights,
@@ -2791,6 +2792,7 @@ fn run_single_state(cfg: &StateConfig) -> Result<(), String> {
                             ),
                         );
                         run_merge_split(
+                            bisect_ensemble::merge_split::MergeSplitChain::new,
                             &graph.adjacency,
                             &vwgt,
                             &edge_weights,
@@ -2820,6 +2822,7 @@ fn run_single_state(cfg: &StateConfig) -> Result<(), String> {
                     ),
                         );
                         run_parallel_tempering(
+                            bisect_ensemble::parallel_tempering::sample_parallel_tempering,
                             &graph.adjacency,
                             &vwgt,
                             &edge_weights,
@@ -2876,6 +2879,7 @@ fn run_single_state(cfg: &StateConfig) -> Result<(), String> {
                     ),
                         );
                         crate::bisection_runner::run_vra_recom(
+                            bisect_ensemble::vra_recom::VraRecomChain::new,
                             &graph.adjacency,
                             &vwgt,
                             &edge_weights,
