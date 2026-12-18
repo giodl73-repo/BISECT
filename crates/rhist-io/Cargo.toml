@@ -6,6 +6,9 @@ authors.workspace = true
 license.workspace = true
 description = "RHIST package directory read/write helpers"
 
+[package.metadata.bick]
+role = "implementation"
+
 [dependencies]
 rhist-core = { path = "../rhist-core" }
 serde.workspace = true
