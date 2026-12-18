@@ -6,6 +6,9 @@ authors.workspace = true
 license.workspace = true
 description = "PyO3 bindings for bisect-core"
 
+[package.metadata.bick]
+role = "binary"
+
 [lib]
 name = "bisect_py"
 crate-type = ["cdylib"]
