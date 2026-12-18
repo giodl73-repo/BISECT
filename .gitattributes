@@ -100,7 +100,10 @@ docs/examples/rcount-golden-packages/**/sources/** -text !eol
 # RHIST verifies the fixture source files by their exact bytes.
 docs/fixtures/rhist/**/sources/** -text !eol
 
-# Preserve the line endings recorded in ensemble evidence manifests.
-docs/examples/g-ensemble-evidence-packages/**/*.rplan text eol=crlf
-docs/examples/g-ensemble-evidence-packages/**/*.rctx text eol=crlf
-docs/examples/g-ensemble-evidence-packages/**/audit-certificate.json text eol=lf
+# Preserve the bytes pinned by the G.1-G.3 ensemble evidence manifests.
+docs/examples/g-ensemble-evidence-packages/G.1-G.3+active-synthetic/*.rplan text eol=crlf
+docs/examples/g-ensemble-evidence-packages/G.1-G.3+active-synthetic/*.rctx text eol=crlf
+docs/examples/g-ensemble-evidence-packages/G.1-G.3+real-2020/summary.csv text eol=crlf
+docs/examples/g-ensemble-evidence-packages/G.1-G.3+real-2020/*/*.json text eol=lf
+docs/examples/g-ensemble-evidence-packages/G.1-G.3+real-2020/**/*.rplan text eol=crlf
+docs/examples/g-ensemble-evidence-packages/G.1-G.3+real-2020/**/*.rctx text eol=crlf

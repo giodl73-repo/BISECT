@@ -1,5 +1,5 @@
 use anyhow::{bail, Context, Result};
-use bisect_data::deserialize_adjacency;
+use bisect_adjacency::deserialize_adjacency;
 use bisect_ensemble::chain::chain_seed;
 use bisect_ensemble::recom::{RecomChain, TreeSampler};
 use rand::rngs::SmallRng;
