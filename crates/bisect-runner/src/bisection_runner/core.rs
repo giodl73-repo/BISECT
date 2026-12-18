@@ -5,7 +5,7 @@ mod compact_selection_parameter_tests {
     use super::*;
     #[test]
     fn cut_slack_controls_which_compactness_candidate_can_win() {
-        let graph=bisect_data::AdjacencyGraph {
+        let graph=bisect_adjacency::AdjacencyGraph {
             adjacency:vec![vec![1],vec![0,2],vec![1,3],vec![2]],
             vertex_weights:vec![100;4],edge_weights:HashMap::from([((0,1),1.0),((1,2),1.5),((2,3),1.0)]),
             n_vertices:4,n_edges:3,vertex_areas:vec![0.01,1.0,1.0,1.0],vertex_ext_perimeters:vec![10.0;4],
@@ -56,7 +56,7 @@ impl Default for CompactBisectOpts {
 /// Falls back to the minimum-edge-cut candidate if geometry is unavailable.
 pub(crate) fn select_compact_split(
     candidates: &[(HashSet<usize>, HashSet<usize>, f64)], // (left, right, edge_cut)
-    graph: &bisect_data::AdjacencyGraph,
+    graph: &bisect_adjacency::AdjacencyGraph,
     epsilon: f64,
 ) -> (HashSet<usize>, HashSet<usize>) {
     assert!(!candidates.is_empty());
