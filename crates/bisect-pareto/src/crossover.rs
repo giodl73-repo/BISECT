@@ -10,7 +10,7 @@ use rand::rngs::SmallRng;
 use rand::Rng;
 use rand::SeedableRng;
 
-use bisect_ensemble::spanning::random_spanning_tree;
+use bisect_spanning::random_spanning_tree;
 
 /// Crossover: merge two adjacent districts from parent_a, regrow using a
 /// spanning tree, find a balanced cut.
