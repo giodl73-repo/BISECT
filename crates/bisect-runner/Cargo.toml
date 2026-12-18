@@ -7,7 +7,7 @@ license.workspace = true
 description = "bisect redistricting engine — recursive bisection runner extracted from the CLI"
 
 [dependencies]
-bisect-core      = { path = "../bisect-core" }
+bisect-schedule  = { path = "../bisect-schedule" }
 bisect-adjacency = { path = "../bisect-adjacency" }
 bisect-ensemble  = { path = "../bisect-ensemble" }
 bisect-ilp       = { path = "../bisect-ilp" }
@@ -32,4 +32,5 @@ c-ffi-engine = ["dep:metis"]
 default = ["c-ffi-engine"]
 
 [dev-dependencies]
+bisect-core = { path = "../bisect-core" }
 tempfile = "3"
