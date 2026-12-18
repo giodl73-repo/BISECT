@@ -3,7 +3,7 @@
 //! cohesive modules, all re-exported here to preserve the public API.
 
 pub(crate) use rayon::prelude::*;
-pub(crate) use serde::{Deserialize, Serialize};
+pub(crate) use serde::Serialize;
 pub(crate) use serde_json::{Map, Value};
 pub(crate) use sha2::{Digest, Sha256};
 pub(crate) use std::collections::{BTreeMap, BTreeSet};
@@ -46,14 +46,13 @@ pub const SYN_RHIST_L2_PACKAGE_HASH: &str =
 
 mod error;
 mod fixtures;
-mod model;
 mod validation;
 mod verify;
 mod verify_audit;
 
 pub use error::*;
 pub use fixtures::*;
-pub use model::*;
+pub use rcount_contract::*;
 pub(crate) use validation::*;
 pub use verify::*;
 pub use verify_audit::*;

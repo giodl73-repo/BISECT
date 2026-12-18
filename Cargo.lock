@@ -3196,10 +3196,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "rcount-contract"
+version = "0.1.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
 name = "rcount-core"
 version = "0.1.0"
 dependencies = [
  "rayon",
+ "rcount-contract",
  "serde",
  "serde_json",
  "sha2",
@@ -3238,6 +3246,7 @@ dependencies = [
 name = "rcount-rhist"
 version = "0.1.0"
 dependencies = [
+ "rcount-contract",
  "rcount-core",
  "rhist-core",
  "thiserror 2.0.18",
