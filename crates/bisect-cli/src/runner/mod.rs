@@ -2527,7 +2527,7 @@ fn run_single_state(cfg: &StateConfig) -> Result<(), String> {
                             niter,
                             seed,
                             Some(&intermediate_dir),
-                            Some((*p, *ensemble_steps)),
+                            Some(bisect_ensemble::recom::portable_recom_search(*p, *ensemble_steps)),
                         )
                         .map_err(|e| format!("bisection-ensemble failed: {e}"))?
                     }

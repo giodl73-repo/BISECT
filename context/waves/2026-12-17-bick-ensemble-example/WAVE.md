@@ -21,3 +21,16 @@ selection are preserved.
 The locked offline runner slice passed 14 tests and the Ensemble library
 suite passed 107 tests. BICK still reports the Ensemble runtime
 dependency while the runner constructs and drives the other chains.
+
+## Portable ReCom sampler contract
+
+On base 3bcbf42f, the CLI and WASM entry points choose Ensemble's
+portable ReCom sampler for the recursive percentile mode. The runner
+passes the local graph, initial assignment, seat targets and seed through
+the contract. Ensemble owns chain construction and the seeded draws.
+Rust callers of the runner percentile entry points now supply a sampler
+or the configured ReCom search.
+
+The contract has zero internal dependencies. The runner still constructs
+chains directly for other sampler modes. Locked offline checks passed
+14 runner tests, 107 Ensemble tests, and native CLI and WASM compilation.

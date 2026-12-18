@@ -1,4 +1,5 @@
 use super::*;
+use bisect_ensemble_contract::RecomSearch;
 
 pub fn run_all_splits(
     adjacency: &[Vec<usize>],
@@ -25,7 +26,7 @@ pub fn run_all_splits(
 }
 
 /// Variant of `run_all_splits` that supports BisectionEnsemble search at each node.
-/// `bisection_ensemble` = `Some((p, ensemble_steps))` to use local ReCom instead of METIS.
+/// `bisection_ensemble` = `Some(search)` to use local ReCom instead of METIS.
 pub fn run_all_splits_with_search(
     adjacency: &[Vec<usize>],
     vertex_weights: &[i64],
@@ -35,7 +36,7 @@ pub fn run_all_splits_with_search(
     niter: u32,
     seed: Option<u64>,
     intermediate_dir: Option<&Path>,
-    bisection_ensemble: Option<(f64, usize)>, // (p, ensemble_steps)
+    bisection_ensemble: Option<RecomSearch>,
 ) -> Result<HashMap<usize, usize>, String> {
     run_all_splits_search(
         adjacency,
@@ -92,12 +93,12 @@ pub fn run_all_splits_tuned(adjacency:&[Vec<usize>],vertex_weights:&[i64],edge_w
 #[allow(clippy::too_many_arguments)]
 pub fn run_all_splits_ensemble_tuned(
     adjacency:&[Vec<usize>],population:&[i64],edges:&HashMap<(usize,usize),f64>,
-    k:usize,tolerance:f64,niter:u32,seed:u64,steps:usize,percentile:f64,objective:&str,trials:u32,
+    k:usize,tolerance:f64,niter:u32,seed:u64,search:RecomSearch,objective:&str,trials:u32,
 ) -> Result<HashMap<usize,usize>,String> {
-    if !["cut","volume"].contains(&objective) || !(1..=100).contains(&trials) || !percentile.is_finite() || !(0.0..=1.0).contains(&percentile) {
+    if !["cut","volume"].contains(&objective) || !(1..=100).contains(&trials) || !search.percentile.is_finite() || !(0.0..=1.0).contains(&search.percentile) {
         return Err("Invalid local ensemble refinement or percentile.".into());
     }
-    run_all_splits_search(adjacency,population,edges,k,tolerance,niter,Some(seed),None,Some((percentile,steps)),None,objective,trials)
+    run_all_splits_search(adjacency,population,edges,k,tolerance,niter,Some(seed),None,Some(search),None,objective,trials)
 }
 
 fn run_all_splits_search(
@@ -109,7 +110,7 @@ fn run_all_splits_search(
     niter: u32,
     seed: Option<u64>,
     intermediate_dir: Option<&Path>,
-    bisection_ensemble: Option<(f64, usize)>,
+    bisection_ensemble: Option<RecomSearch>,
     multi_seeds: Option<usize>,
     objective:&str, trials:u32,
 ) -> Result<HashMap<usize, usize>, String> {
@@ -192,8 +193,9 @@ fn run_all_splits_search(
                         return Err(format!("depth {} node '{}': multi search found no balanced contiguous cut in {} seeds ({} rejected).",depth,node.path,seeds,failures));
                     };
                     (left,right)
-                } else if let Some((p, ens_steps)) = bisection_ensemble {
+                } else if let Some(search) = bisection_ensemble {
                     split_subgraph_bisection_ensemble_tuned(
+                        search.sampler,
                         adjacency,
                         vertex_weights,
                         edge_weights,
@@ -202,8 +204,8 @@ fn run_all_splits_search(
                         niter,
                         seed,
                         tpwgts.clone(),
-                        ens_steps,
-                        p, objective, trials,
+                        search.steps,
+                        search.percentile, objective, trials,
                     )
                     .map_err(|e| format!("depth {} node '{}' (ensemble): {e}", depth, node.path))?
                 } else {

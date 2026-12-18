@@ -12,6 +12,7 @@ role = "binary"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+bisect-ensemble = { path = "../bisect-ensemble" }
 base64 = "0.22"
 csv.workspace = true
 bisect-core = { path = "../bisect-core" }

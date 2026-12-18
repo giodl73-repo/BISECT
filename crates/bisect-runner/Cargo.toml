@@ -7,6 +7,7 @@ license.workspace = true
 description = "bisect redistricting engine — recursive bisection runner extracted from the CLI"
 
 [dependencies]
+bisect-ensemble-contract = { path = "../bisect-ensemble-contract" }
 bisect-schedule  = { path = "../bisect-schedule" }
 bisect-adjacency = { path = "../bisect-adjacency" }
 bisect-ensemble  = { path = "../bisect-ensemble" }

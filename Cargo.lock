@@ -236,6 +236,7 @@ dependencies = [
  "bisect-column",
  "bisect-core",
  "bisect-data",
+ "bisect-ensemble",
  "bisect-flow",
  "bisect-ilp",
  "bisect-local-search",
@@ -339,10 +340,12 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "bisect-adjacency",
+ "bisect-ensemble-contract",
  "bisect-spanning",
  "csv",
  "metis-core",
  "rand",
+ "rand_chacha",
  "rayon",
  "rgraph-core",
  "ropt-core",
@@ -351,6 +354,10 @@ dependencies = [
  "sha2",
  "thiserror 2.0.18",
 ]
+
+[[package]]
+name = "bisect-ensemble-contract"
+version = "0.1.0"
 
 [[package]]
 name = "bisect-flow"
@@ -489,6 +496,7 @@ dependencies = [
  "bisect-adjacency",
  "bisect-core",
  "bisect-ensemble",
+ "bisect-ensemble-contract",
  "bisect-ilp",
  "bisect-schedule",
  "bisect-smc",
@@ -557,6 +565,7 @@ dependencies = [
  "bisect-clustering",
  "bisect-core",
  "bisect-data",
+ "bisect-ensemble",
  "bisect-flow",
  "bisect-runner",
  "bisect-smc",

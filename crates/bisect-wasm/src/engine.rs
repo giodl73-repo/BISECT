@@ -740,7 +740,7 @@ pub fn execute(request: Request) -> Result<Value, String> {
                         "scope":"each-recursive-split","tree_sampler":"wilson"}));
                     if o.metis_objective.is_some() || o.metis_trials.is_some() {
                         structure_evidence.as_mut().unwrap()["metis_initialization"]=json!({"objective":o.metis_objective.as_deref().unwrap_or("cut"),"internal_trials":o.metis_trials.unwrap_or(1),"iterations":it,"scope":"initial-partition-and-small-region-fallback","internal_trial_selection":"population-excess-then-edge-cut","post_refinement":"native-population-rebalance"});
-                        run_all_splits_ensemble_tuned(a,p,&e,k,t,it,seed,o.steps,q,o.metis_objective.as_deref().unwrap_or("cut"),o.metis_trials.unwrap_or(1))?
+                        run_all_splits_ensemble_tuned(a,p,&e,k,t,it,seed,bisect_ensemble::recom::portable_recom_search(q, o.steps),o.metis_objective.as_deref().unwrap_or("cut"),o.metis_trials.unwrap_or(1))?
                     } else {
                     run_all_splits_with_search(
                     a,
@@ -751,7 +751,7 @@ pub fn execute(request: Request) -> Result<Value, String> {
                     it,
                     Some(seed),
                     None,
-                    Some((q, o.steps)),
+                    Some(bisect_ensemble::recom::portable_recom_search(q, o.steps)),
                 )?
                     }
                 },

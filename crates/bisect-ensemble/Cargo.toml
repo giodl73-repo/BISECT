@@ -7,6 +7,8 @@ license.workspace = true
 description = "ReCom feasibility sampler for redistricting — uniform random spanning tree MCMC"
 
 [dependencies]
+bisect-ensemble-contract = { path = "../bisect-ensemble-contract" }
+rand_chacha = "0.3"
 bisect-spanning = { path = "../bisect-spanning" }
 anyhow.workspace = true
 csv.workspace = true
