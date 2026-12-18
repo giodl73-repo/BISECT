@@ -145,6 +145,41 @@ impl RecomChain {
         self.step_impl(rng, true)
     }
 
+    /// Select a portable ReCom sample by edge-cut percentile, including the initial plan.
+    pub fn sample_portable_percentile<R: Rng>(
+        &mut self,
+        rng: &mut R,
+        steps: usize,
+        percentile: f64,
+    ) -> Vec<u32> {
+        let initial_cut = self
+            .adj
+            .iter()
+            .enumerate()
+            .map(|(vertex, neighbors)| {
+                neighbors
+                    .iter()
+                    .map(|&neighbor| neighbor as usize)
+                    .filter(|&neighbor| {
+                        neighbor > vertex && self.assignment[neighbor] != self.assignment[vertex]
+                    })
+                    .count()
+            })
+            .sum();
+        let mut accepted = vec![(initial_cut, self.assignment.clone())];
+        for _ in 0..steps {
+            let record = self.step_portable(rng);
+            if record.accepted {
+                accepted.push((record.cut_edges, self.assignment.clone()));
+            }
+        }
+
+        accepted.sort_by_key(|(cut, _)| *cut);
+        let rank = ((percentile * accepted.len() as f64).floor() as usize).min(accepted.len() - 1);
+        let (_, assignment) = accepted.swap_remove(rank);
+        assignment
+    }
+
     fn step_impl<R: Rng>(&mut self, rng: &mut R, portable: bool) -> StepRecord {
         self.steps_taken += 1;
 
