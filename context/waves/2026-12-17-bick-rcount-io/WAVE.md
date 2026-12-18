@@ -41,3 +41,9 @@ The locked wasm32 compile check passed. BICK reports four remaining
 blocked edges on this stack. The audit and district dependencies on
 rcount-core remain available to examples and tests as development
 dependencies.
+
+After the district input change merged at 44f0ceb3, the CLI continues
+to load package and plan input at the entry point and supplies the
+standard ledger validator to district aggregation. The merged candidate
+again passed 124 locked offline tests and the wasm32 compile check.
+BICK reports zero RCOUNT blockers and three runner blockers.
