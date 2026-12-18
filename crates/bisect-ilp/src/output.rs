@@ -9,12 +9,7 @@ pub use bisect_ilp_contract::{
     IlpSolveReport, ILP_SOLVE_REPORT_SCHEMA_VERSION,
 };
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct VerifiedModelArtifact {
-    pub format: String,
-    pub path: PathBuf,
-    pub sha256: String,
-}
+pub use bisect_ilp_contract::VerifiedModelArtifact;
 
 #[derive(Debug, thiserror::Error)]
 pub enum ModelArtifactVerificationError {

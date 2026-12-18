@@ -42,6 +42,7 @@ fn ilp_size_guard_fallback() {
     let (adj, pop) = small_grid(4, 4); // 16 tracts
     let tracts: HashSet<usize> = (0..16).collect();
     let result = split_subgraph_ilp(
+        &bisect_ilp::StandardIlpBackend,
         &adj,
         &pop,
         &tracts,
@@ -82,6 +83,7 @@ fn ilp_phase1_produces_valid_plan() {
     let pop = vec![100i64; 4];
     let tracts: HashSet<usize> = (0..4).collect();
     let result = split_subgraph_ilp(
+        &bisect_ilp::StandardIlpBackend,
         &adj,
         &pop,
         &tracts,
@@ -107,6 +109,7 @@ fn ilp_fallback_error_rejects_size_guard() {
     let (adj, pop) = small_grid(4, 4);
     let tracts: HashSet<usize> = (0..16).collect();
     let err = split_subgraph_ilp(
+        &bisect_ilp::StandardIlpBackend,
         &adj,
         &pop,
         &tracts,
@@ -128,6 +131,7 @@ fn ilp_fallback_error_rejects_missing_solver_plan() {
     let pop = vec![100i64; 3];
     let tracts: HashSet<usize> = (0..3).collect();
     let err = split_subgraph_ilp(
+        &bisect_ilp::StandardIlpBackend,
         &adj,
         &pop,
         &tracts,
@@ -173,6 +177,7 @@ fn run_all_splits_ilp_produces_complete_assignment() {
     let (adj, pop) = small_grid(4, 4); // 16 tracts
     let ew: HashMap<(usize, usize), f64> = HashMap::new();
     let result = run_all_splits_ilp(
+        &bisect_ilp::StandardIlpBackend,
         &adj,
         &pop,
         &ew,
@@ -197,6 +202,7 @@ fn run_all_splits_ilp_writes_solve_report() {
     let ew: HashMap<(usize, usize), f64> = HashMap::new();
     let tmp = tempfile::TempDir::new().unwrap();
     let result = run_all_splits_ilp(
+        &bisect_ilp::StandardIlpBackend,
         &adj,
         &pop,
         &ew,

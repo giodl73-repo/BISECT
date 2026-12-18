@@ -1,4 +1,5 @@
 use crate::args::IlpAuditArgs;
+use bisect_ilp_contract::IlpBackend;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -37,13 +38,13 @@ struct IlpAuditSummary {
     records: Vec<IlpAuditRecord>,
 }
 
-pub fn run_ilp_audit(args: &IlpAuditArgs) -> Result<(), String> {
+pub fn run_ilp_audit(backend: &impl IlpBackend, args: &IlpAuditArgs) -> Result<(), String> {
     let reports = collect_reports(args)?;
     if reports.is_empty() {
         return Err("no ILP solve reports provided; pass REPORT paths or --dir DIR".to_string());
     }
 
-    let summary = summarize_reports(reports);
+    let summary = summarize_reports(backend, reports);
     if let Some(path) = &args.verify_summary {
         let base = args
             .dir
@@ -64,6 +65,7 @@ pub fn run_ilp_audit(args: &IlpAuditArgs) -> Result<(), String> {
 }
 
 pub fn verify_ilp_audit_summary_for_dir(
+    backend: &impl IlpBackend,
     report_dir: &Path,
     summary_path: &Path,
 ) -> Result<(), String> {
@@ -78,7 +80,7 @@ pub fn verify_ilp_audit_summary_for_dir(
         ));
     }
 
-    let summary = summarize_reports(reports);
+    let summary = summarize_reports(backend, reports);
     verify_summary_file(summary_path, &summary, report_dir)?;
 
     if summary.failed > 0 {
@@ -90,7 +92,11 @@ pub fn verify_ilp_audit_summary_for_dir(
     Ok(())
 }
 
-pub fn write_ilp_audit_summary_for_dir(report_dir: &Path, out: &Path) -> Result<(), String> {
+pub fn write_ilp_audit_summary_for_dir(
+    backend: &impl IlpBackend,
+    report_dir: &Path,
+    out: &Path,
+) -> Result<(), String> {
     let mut reports = Vec::new();
     collect_json_reports(report_dir, &mut reports)?;
     reports.sort();
@@ -102,7 +108,7 @@ pub fn write_ilp_audit_summary_for_dir(report_dir: &Path, out: &Path) -> Result<
         ));
     }
 
-    let summary = summarize_reports(reports);
+    let summary = summarize_reports(backend, reports);
     let json = serde_json::to_string_pretty(&summary)
         .map_err(|e| format!("serialize ilp audit summary: {e}"))?;
     write_summary(out, &json)?;
@@ -116,10 +122,10 @@ pub fn write_ilp_audit_summary_for_dir(report_dir: &Path, out: &Path) -> Result<
     Ok(())
 }
 
-fn summarize_reports(reports: Vec<PathBuf>) -> IlpAuditSummary {
+fn summarize_reports(backend: &impl IlpBackend, reports: Vec<PathBuf>) -> IlpAuditSummary {
     let mut records = Vec::with_capacity(reports.len());
     for report in reports {
-        records.push(verify_report(&report));
+        records.push(verify_report(backend, &report));
     }
 
     let passed = records.iter().filter(|record| record.ok).count();
@@ -309,7 +315,7 @@ fn is_solve_report_json_path(path: &Path) -> bool {
         && path.file_name().and_then(|name| name.to_str()) != Some("audit-summary.json")
 }
 
-fn verify_report(report: &Path) -> IlpAuditRecord {
+fn verify_report(backend: &impl IlpBackend, report: &Path) -> IlpAuditRecord {
     let solve_report = match read_solve_report(report) {
         Ok(report) => report,
         Err(err) => {
@@ -328,7 +334,7 @@ fn verify_report(report: &Path) -> IlpAuditRecord {
         }
     };
 
-    match bisect_ilp::verify_model_artifact_for_report(report) {
+    match backend.verify_model_artifact_for_report(report) {
         Ok(verified) => IlpAuditRecord {
             report: report.display().to_string(),
             ok: true,
@@ -422,7 +428,7 @@ mod tests {
     fn ilp_audit_accepts_matching_report() {
         let tmp = tempfile::TempDir::new().unwrap();
         let report_path = write_report(tmp.path(), "node_root", b"lp text", sha256(b"lp text"));
-        let record = verify_report(&report_path);
+        let record = verify_report(&bisect_ilp::StandardIlpBackend, &report_path);
         assert!(record.ok);
         assert_eq!(record.outcome.as_deref(), Some("formulation-only"));
         assert_eq!(record.proof_status.as_deref(), Some("not-solved"));
@@ -434,7 +440,8 @@ mod tests {
             out: None,
             verify_summary: None,
         };
-        run_ilp_audit(&args).expect("matching ILP report should pass");
+        run_ilp_audit(&bisect_ilp::StandardIlpBackend, &args)
+            .expect("matching ILP report should pass");
     }
 
     #[test]
@@ -449,7 +456,8 @@ mod tests {
             out: Some(out.clone()),
             verify_summary: None,
         };
-        run_ilp_audit(&args).expect("matching ILP report should pass");
+        run_ilp_audit(&bisect_ilp::StandardIlpBackend, &args)
+            .expect("matching ILP report should pass");
         let json = std::fs::read_to_string(&out).expect("read audit summary");
         let value: serde_json::Value = serde_json::from_str(&json).expect("parse audit summary");
         assert_eq!(value["checked"], 1);
@@ -466,7 +474,8 @@ mod tests {
             out: None,
             verify_summary: Some(out),
         };
-        run_ilp_audit(&verify_args).expect("fresh audit summary should verify");
+        run_ilp_audit(&bisect_ilp::StandardIlpBackend, &verify_args)
+            .expect("fresh audit summary should verify");
     }
 
     #[test]
@@ -486,7 +495,8 @@ mod tests {
             out: None,
             verify_summary: Some(stale),
         };
-        let err = run_ilp_audit(&args).expect_err("stale audit summary should fail");
+        let err = run_ilp_audit(&bisect_ilp::StandardIlpBackend, &args)
+            .expect_err("stale audit summary should fail");
         assert!(err.contains("summary mismatch"));
     }
 
@@ -494,7 +504,7 @@ mod tests {
     fn ilp_audit_rejects_hash_mismatch() {
         let tmp = tempfile::TempDir::new().unwrap();
         let report_path = write_report(tmp.path(), "node_root", b"lp text", sha256(b"different"));
-        let record = verify_report(&report_path);
+        let record = verify_report(&bisect_ilp::StandardIlpBackend, &report_path);
         assert!(!record.ok);
         assert_eq!(record.outcome.as_deref(), Some("formulation-only"));
         assert_eq!(record.proof_status.as_deref(), Some("not-solved"));
@@ -507,7 +517,8 @@ mod tests {
             out: None,
             verify_summary: None,
         };
-        let err = run_ilp_audit(&args).expect_err("hash mismatch should fail audit");
+        let err = run_ilp_audit(&bisect_ilp::StandardIlpBackend, &args)
+            .expect_err("hash mismatch should fail audit");
         assert!(err.contains("failed verification"));
     }
 }

@@ -408,7 +408,7 @@ pub fn verify_manifest_ilp_audit_summary(
         .or_else(|| summary_path.parent().map(Path::to_path_buf))
         .ok_or_else(|| anyhow::anyhow!("cannot resolve ILP solve report directory"))?;
 
-    crate::ilp_audit::verify_ilp_audit_summary_for_dir(&report_dir, &summary_path)
+    crate::ilp_audit::verify_ilp_audit_summary_for_dir(&bisect_ilp::StandardIlpBackend, &report_dir, &summary_path)
         .map_err(|e| anyhow::anyhow!("ILP audit summary verification failed: {e}"))?;
     eprintln!("[PASS] ILP audit summary verified: {summary_rel}");
     Ok(())
@@ -922,7 +922,7 @@ mod tests {
         std::fs::create_dir_all(&report_dir).unwrap();
         write_ilp_report(&report_dir, "node_root", b"lp text", sha256(b"lp text"));
         let summary_path = report_dir.join("audit-summary.json");
-        crate::ilp_audit::write_ilp_audit_summary_for_dir(&report_dir, &summary_path).unwrap();
+        crate::ilp_audit::write_ilp_audit_summary_for_dir(&bisect_ilp::StandardIlpBackend, &report_dir, &summary_path).unwrap();
         let summary_sha = bisect_report::sha256_file(&summary_path).unwrap();
 
         let algorithm_lineage = rplan_audit::AlgorithmLineage::new(
@@ -1483,7 +1483,7 @@ mod tests {
         std::fs::create_dir_all(&report_dir).unwrap();
         write_ilp_report(&report_dir, "node_root", b"lp text", sha256(b"lp text"));
         let summary_path = report_dir.join("audit-summary.json");
-        crate::ilp_audit::write_ilp_audit_summary_for_dir(&report_dir, &summary_path).unwrap();
+        crate::ilp_audit::write_ilp_audit_summary_for_dir(&bisect_ilp::StandardIlpBackend, &report_dir, &summary_path).unwrap();
         let summary_sha = bisect_report::sha256_file(&summary_path).unwrap();
 
         let manifest = PlanManifest {
@@ -1506,7 +1506,7 @@ mod tests {
         std::fs::create_dir_all(&report_dir).unwrap();
         write_ilp_report(&report_dir, "node_root", b"lp text", sha256(b"lp text"));
         let summary_path = report_dir.join("audit-summary.json");
-        crate::ilp_audit::write_ilp_audit_summary_for_dir(&report_dir, &summary_path).unwrap();
+        crate::ilp_audit::write_ilp_audit_summary_for_dir(&bisect_ilp::StandardIlpBackend, &report_dir, &summary_path).unwrap();
 
         let manifest = PlanManifest {
             ilp_solve_report_dir: Some("intermediate/ilp_solve_reports".to_string()),
