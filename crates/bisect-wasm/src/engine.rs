@@ -1,4 +1,5 @@
 use bisect_runner::bisection_runner::*;
+use bisect_smc::percentile::run_smc_percentile_with_evidence;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};

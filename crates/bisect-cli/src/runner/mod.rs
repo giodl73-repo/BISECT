@@ -2894,7 +2894,7 @@ fn run_single_state(cfg: &StateConfig) -> Result<(), String> {
                                 cfg.state_code, p, n_particles, num_districts
                             ),
                         );
-                        crate::bisection_runner::run_smc_percentile(
+                        bisect_smc::percentile::run_smc_percentile(
                             &graph.adjacency,
                             &vwgt,
                             num_districts,

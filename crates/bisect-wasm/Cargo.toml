@@ -19,6 +19,7 @@ bisect-clustering = { path = "../bisect-clustering" }
 bisect-flow = { path = "../bisect-flow" }
 bisect-apportion = { path = "../bisect-apportion", default-features = false }
 bisect-runner = { path = "../bisect-runner", default-features = false }
+bisect-smc = { path = "../bisect-smc" }
 bisect-data = { path = "../bisect-data" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip"] }
