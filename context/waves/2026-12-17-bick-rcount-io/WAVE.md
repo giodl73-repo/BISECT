@@ -12,3 +12,17 @@ only normal workspace dependency. rcount-core supplies examples and tests
 through a development dependency. BICK reports no disallowed outgoing
 edges for rcount-io. Locked offline tests for I/O, audit, and district
 passed (105 tests), and the summary example passed a locked offline check.
+
+## Audit package source contract
+
+On BISECT base cc596ac1, the audit verifier consumes decoded packages
+and source checks through AuditPackageSource. Native and browser callers
+supply the existing directory or in-memory package readers. Rust callers
+of the removed convenience functions can compose PackageDirectory or
+PackageFileSource with verify_audit_package and use the transcript writer
+separately. The rcount-io crate still exports its existing package types.
+
+Locked offline validation passed 114 audit and CLI tests. The summary
+fixture produced identical transcripts from the native and in-memory
+adapters. The locked bisect-wasm check passed. BICK reports six blocking
+edges on this branch, with audit to I/O removed.
