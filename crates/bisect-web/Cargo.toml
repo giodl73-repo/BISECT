@@ -6,6 +6,9 @@ license.workspace = true
 description = "Local state and national experiment laboratory for the BISECT Rust engine"
 default-run = "bisect-web"
 
+[package.metadata.bick]
+role = "binary"
+
 [[bin]]
 name = "lab-catalog"
 path = "src/bin/lab-catalog.rs"
@@ -19,10 +22,10 @@ geo.workspace = true
 geo-types.workspace = true
 bisect-data = { path = "../bisect-data" }
 bisect-map = { path = "../bisect-map" }
-bisect-cli = { path = "../bisect-cli", default-features = false }
 tiny_http = "0.12"
 rand.workspace = true
 sha2.workspace = true
 
 [dev-dependencies]
+bisect-cli = { path = "../bisect-cli", default-features = false }
 tempfile.workspace = true

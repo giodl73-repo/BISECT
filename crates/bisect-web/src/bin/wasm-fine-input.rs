@@ -25,7 +25,7 @@ fn main()->Result<()> {
     ensure!(!a.output.exists(),"Output already exists; choose a new file.");
     let report_path=a.output.with_extension("sources.json");
     ensure!(!report_path.exists(),"Source report already exists; choose a new output file.");
-    let manifest=bisect_cli::fetch::load_manifest().map_err(anyhow::Error::msg)?;
+    let manifest=bisect_data::manifest::load_manifest().map_err(anyhow::Error::msg)?;
     let fips=manifest.states.get(&a.state).context("Unknown state.")?.fips.clone();
     let tract:Value=serde_json::from_slice(&fs::read(&a.tract_graph)?)?;
     ensure!(tract["schema_version"]==1 && tract["state"]==a.state && tract["year"]==a.year.to_string(),"Tract graph schema or scope mismatch.");

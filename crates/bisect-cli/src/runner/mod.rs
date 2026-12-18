@@ -1241,34 +1241,7 @@ impl StateConfig {
     }
 }
 
-/// Resolve balance tolerance for a given chamber from state policy.
-///
-/// Uses state_policy.json fields: `balance_tolerance_house_pct`, `balance_tolerance_senate_pct`,
-/// `balance_tolerance_congressional_pct`. Falls back to algorithm defaults (0.5% congressional,
-/// 5.0% state legislative) when the state is not in the policy or the field is missing.
-pub fn chamber_balance_tolerance(state_code: &str, chamber: &str) -> f64 {
-    let policy = crate::policy::load_policy();
-    if let Some(state) = crate::policy::get_state_policy(&policy, state_code) {
-        let key = match chamber {
-            "congressional" => "balance_tolerance_congressional_pct",
-            "house" | "lower" | "assembly" => "balance_tolerance_house_pct",
-            "senate" | "upper" => "balance_tolerance_senate_pct",
-            _ => "",
-        };
-        if !key.is_empty() {
-            if let Some(pct) = state.get(key).and_then(|v| v.as_f64()) {
-                if pct > 0.0 {
-                    return pct / 100.0; // policy stores in %, we use fraction
-                }
-            }
-        }
-    }
-    // Fallback: constitutional standard for one-person-one-vote
-    match chamber {
-        "congressional" => 0.005,
-        _ => 0.05,
-    }
-}
+pub use bisect_data::policy::chamber_balance_tolerance;
 
 /// Resolve district count for a given chamber from state policy.
 ///
