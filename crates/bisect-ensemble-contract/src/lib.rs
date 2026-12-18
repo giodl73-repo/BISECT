@@ -34,3 +34,12 @@ pub struct BurstRequest {
 
 /// Return one district ID per input vertex, in the original vertex order.
 pub type BurstSampler = fn(BurstRequest) -> Vec<u32>;
+
+/// ReCom state kept across fine/coarse transitions in multiscale search.
+pub trait MultiscaleChain {
+    fn assignment(&self) -> &[u32];
+    fn set_assignment(&mut self, assignment: Vec<u32>);
+    fn advance(&mut self, rng: &mut impl rand::Rng, portable: bool);
+}
+
+pub type MultiscaleChainFactory<Chain> = fn(Vec<Vec<u32>>, Vec<i64>, Vec<u32>, u32, f64) -> Chain;

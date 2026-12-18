@@ -2689,6 +2689,7 @@ fn run_single_state(cfg: &StateConfig) -> Result<(), String> {
                         let fine_level = MultiscaleFineLevel::from_str(fine)
                             .map_err(|e| format!("multiscale: {e}"))?;
                         run_multiscale(
+                            bisect_ensemble::recom::multiscale_chain,
                             &graph.adjacency,
                             &vwgt,
                             &edge_weights,
@@ -2758,6 +2759,7 @@ fn run_single_state(cfg: &StateConfig) -> Result<(), String> {
                             p: *p,
                         };
                         let (plan, _adaptive_result) = run_multiscale_adaptive(
+                            bisect_ensemble::recom::multiscale_chain,
                             &graph.adjacency,
                             &vwgt,
                             &edge_weights,

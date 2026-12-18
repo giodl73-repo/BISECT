@@ -415,6 +415,35 @@ impl RecomChain {
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
+/// Construct the standard ReCom chain for the multiscale runner.
+pub fn multiscale_chain(
+    adjacency: Vec<Vec<u32>>,
+    population: Vec<i64>,
+    assignment: Vec<u32>,
+    districts: u32,
+    tolerance: f64,
+) -> RecomChain {
+    RecomChain::new(adjacency, population, assignment, districts, tolerance)
+}
+
+impl bisect_ensemble_contract::MultiscaleChain for RecomChain {
+    fn assignment(&self) -> &[u32] {
+        &self.assignment
+    }
+
+    fn set_assignment(&mut self, assignment: Vec<u32>) {
+        self.assignment = assignment;
+    }
+
+    fn advance(&mut self, rng: &mut impl rand::Rng, portable: bool) {
+        if portable {
+            self.step_portable(rng);
+        } else {
+            self.step(rng);
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

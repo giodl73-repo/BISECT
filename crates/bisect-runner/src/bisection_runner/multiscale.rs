@@ -1,4 +1,5 @@
 use super::*;
+use bisect_ensemble_contract::{MultiscaleChain, MultiscaleChainFactory};
 
 /// Resolution level for the fine side of multi-scale MCMC.
 ///
@@ -46,7 +47,8 @@ impl MultiscaleFineLevel {
 /// When `fine_level=BlockGroup` and `bg_graph=None`, returns a descriptive error.
 ///
 /// CLI: `--search multiscale --multiscale-steps 2000 --multiscale-alpha 0.3`
-pub fn run_multiscale(
+pub fn run_multiscale<Chain: MultiscaleChain>(
+    make_chain: MultiscaleChainFactory<Chain>,
     adjacency: &[Vec<usize>],
     vertex_weights: &[i64],
     edge_weights: &HashMap<(usize, usize), f64>,
@@ -70,11 +72,12 @@ pub fn run_multiscale(
         &std::collections::HashMap<usize, String>,
     )>,
 ) -> Result<HashMap<usize, usize>, String> {
-    run_multiscale_impl::<SmallRng>(adjacency, vertex_weights, edge_weights, num_districts, balance_tolerance, niter, base_seed, total_steps, alpha, p, geoids, fine_level, coarse_level, bg_graph, false)
+    run_multiscale_impl::<SmallRng, Chain>(make_chain, adjacency, vertex_weights, edge_weights, num_districts, balance_tolerance, niter, base_seed, total_steps, alpha, p, geoids, fine_level, coarse_level, bg_graph, false)
 }
 
 /// Fixed-width ChaCha12 and portable Wilson draws for cross-platform replay.
-pub fn run_multiscale_portable(
+pub fn run_multiscale_portable<Chain: MultiscaleChain>(
+    make_chain: MultiscaleChainFactory<Chain>,
     adjacency: &[Vec<usize>],
     vertex_weights: &[i64],
     edge_weights: &HashMap<(usize, usize), f64>,
@@ -98,10 +101,11 @@ pub fn run_multiscale_portable(
         &std::collections::HashMap<usize, String>,
     )>,
 ) -> Result<HashMap<usize, usize>, String> {
-    run_multiscale_impl::<rand_chacha::ChaCha12Rng>(adjacency, vertex_weights, edge_weights, num_districts, balance_tolerance, niter, base_seed, total_steps, alpha, p, geoids, fine_level, coarse_level, bg_graph, true)
+    run_multiscale_impl::<rand_chacha::ChaCha12Rng, Chain>(make_chain, adjacency, vertex_weights, edge_weights, num_districts, balance_tolerance, niter, base_seed, total_steps, alpha, p, geoids, fine_level, coarse_level, bg_graph, true)
 }
 
-fn run_multiscale_impl<R: rand::Rng + rand::SeedableRng>(
+fn run_multiscale_impl<R: rand::Rng + rand::SeedableRng, Chain: MultiscaleChain>(
+    make_chain: MultiscaleChainFactory<Chain>,
     adjacency: &[Vec<usize>],
     vertex_weights: &[i64],
     edge_weights: &HashMap<(usize, usize), f64>,
@@ -126,7 +130,6 @@ fn run_multiscale_impl<R: rand::Rng + rand::SeedableRng>(
     )>,
     portable: bool,
 ) -> Result<HashMap<usize, usize>, String> {
-    use bisect_ensemble::recom::RecomChain;
     use rgraph_core::rebalance::rebalance;
     use sha2::Digest;
 
@@ -217,7 +220,7 @@ fn run_multiscale_impl<R: rand::Rng + rand::SeedableRng>(
         .collect();
 
     // Fine chain (operates at the fine resolution)
-    let mut fine_chain = RecomChain::new(
+    let mut fine_chain = make_chain(
         fine_adj_u32,
         fine_pop.clone(),
         assignment_fine.clone(),
@@ -230,7 +233,7 @@ fn run_multiscale_impl<R: rand::Rng + rand::SeedableRng>(
         .iter()
         .map(|nb| nb.iter().map(|&x| x as u32).collect())
         .collect();
-    let mut coarse_chain = RecomChain::new(
+    let mut coarse_chain = make_chain(
         coarse_adj_u32,
         coarse_pop,
         assignment_coarse.clone(),
@@ -269,12 +272,12 @@ fn run_multiscale_impl<R: rand::Rng + rand::SeedableRng>(
 
         if is_coarse {
             // Coarse move: step the coarse-level chain
-            if portable { coarse_chain.step_portable(&mut rng); } else { coarse_chain.step(&mut rng); }
+            coarse_chain.advance(&mut rng, portable);
 
             // Project coarse assignment back to fine level
             for (fine_idx, &coarse_idx) in fine_to_coarse.iter().enumerate() {
                 if coarse_idx < n_coarse && fine_idx < assignment_fine.len() {
-                    assignment_fine[fine_idx] = coarse_chain.assignment[coarse_idx];
+                    assignment_fine[fine_idx] = coarse_chain.assignment()[coarse_idx];
                 }
             }
 
@@ -290,35 +293,35 @@ fn run_multiscale_impl<R: rand::Rng + rand::SeedableRng>(
             );
             if balanced {
                 assignment_fine = asgn_work;
-                fine_chain.assignment = assignment_fine.clone();
+                fine_chain.set_assignment(assignment_fine.clone());
                 // Sync coarse assignment back from rebalanced fine assignment
                 for (fine_idx, &coarse_idx) in fine_to_coarse.iter().enumerate() {
                     if coarse_idx < n_coarse && fine_idx < assignment_fine.len() {
                         assignment_coarse[coarse_idx] = assignment_fine[fine_idx];
                     }
                 }
-                coarse_chain.assignment = assignment_coarse.clone();
+                coarse_chain.set_assignment(assignment_coarse.clone());
             } else {
                 // Coarse move rejected — restore from current fine chain
                 for (fine_idx, &coarse_idx) in fine_to_coarse.iter().enumerate() {
                     if coarse_idx < n_coarse && fine_idx < assignment_fine.len() {
-                        assignment_fine[fine_idx] = fine_chain.assignment[fine_idx];
+                        assignment_fine[fine_idx] = fine_chain.assignment()[fine_idx];
                         assignment_coarse[coarse_idx] = assignment_fine[fine_idx];
                     }
                 }
-                coarse_chain.assignment = assignment_coarse.clone();
+                coarse_chain.set_assignment(assignment_coarse.clone());
             }
         } else {
             // Fine move: step the fine-level chain
-            if portable { fine_chain.step_portable(&mut rng); } else { fine_chain.step(&mut rng); }
-            assignment_fine = fine_chain.assignment.clone();
+            fine_chain.advance(&mut rng, portable);
+            assignment_fine = fine_chain.assignment().to_vec();
             // Sync coarse assignment
             for (fine_idx, &coarse_idx) in fine_to_coarse.iter().enumerate() {
                 if coarse_idx < n_coarse && fine_idx < assignment_fine.len() {
                     assignment_coarse[coarse_idx] = assignment_fine[fine_idx];
                 }
             }
-            coarse_chain.assignment = assignment_coarse.clone();
+            coarse_chain.set_assignment(assignment_coarse.clone());
         }
 
         let current_plan: HashMap<usize, usize> = assignment_fine
