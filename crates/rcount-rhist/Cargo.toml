@@ -6,7 +6,13 @@ authors.workspace = true
 license.workspace = true
 description = "Optional bridge from embedded RCOUNT lineage to RHIST unit-history records"
 
+[package.metadata.bick]
+role = "implementation"
+
 [dependencies]
-rcount-core = { path = "../rcount-core" }
+rcount-contract = { path = "../rcount-contract" }
 rhist-core = { path = "../rhist-core" }
 thiserror.workspace = true
+
+[dev-dependencies]
+rcount-core = { path = "../rcount-core" }

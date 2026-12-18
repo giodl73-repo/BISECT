@@ -6,6 +6,9 @@ authors.workspace = true
 license.workspace = true
 description = "RPLAN v0.2/v0.1 read-write and context serialization"
 
+[package.metadata.bick]
+role = "implementation"
+
 [dependencies]
 rplan-core = { path = "../rplan-core" }
 serde.workspace = true

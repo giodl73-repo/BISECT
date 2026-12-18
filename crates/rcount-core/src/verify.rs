@@ -1,27 +1,5 @@
 use crate::*;
 
-pub fn canonical_hash(prefix: &[u8], value: &Value) -> Result<String, RcountCoreError> {
-    let canonical = canonicalize_value(value);
-    let bytes = serde_json::to_vec(&canonical)
-        .map_err(|err| RcountCoreError::CanonicalJson(err.to_string()))?;
-    let mut h = Sha256::new();
-    h.update(prefix);
-    h.update(bytes);
-    Ok(format!("sha256:{:x}", h.finalize()))
-}
-
-pub fn record_hash<T: Serialize>(record: &T) -> Result<String, RcountCoreError> {
-    let value = serde_json::to_value(record)
-        .map_err(|err| RcountCoreError::CanonicalJson(err.to_string()))?;
-    canonical_hash(RECORD_HASH_PREFIX, &value)
-}
-
-pub fn package_content_hash(package: &RcountPackage) -> Result<String, RcountCoreError> {
-    let value = serde_json::to_value(package)
-        .map_err(|err| RcountCoreError::CanonicalJson(err.to_string()))?;
-    canonical_hash(PACKAGE_HASH_PREFIX, &value)
-}
-
 pub fn verify_package(package: &RcountPackage) -> Result<VerificationReport, RcountCoreError> {
     let contests: BTreeMap<&str, &Contest> = package
         .contests
