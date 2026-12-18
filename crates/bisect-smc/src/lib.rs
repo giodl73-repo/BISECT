@@ -11,6 +11,7 @@
 pub mod algorithm;
 pub mod output;
 pub mod partial_plan;
+pub mod percentile;
 pub mod proposal;
 pub mod resample;
 pub mod seeds;
