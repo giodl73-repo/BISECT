@@ -1,4 +1,11 @@
 use super::*;
+use rcount_core::{verify_jurisdiction_total, verify_package};
+
+fn verify_summary_basic_fixture(package: &RcountPackage) {
+    verify_package(package).unwrap();
+    verify_jurisdiction_total("syn-2024-mayor", "syn:jurisdiction:SYN", &package.summaries)
+        .unwrap();
+}
 fn selected_package_bytes(root: &Path) -> PackageFiles {
     fn collect(root: &Path, dir: &Path, files: &mut PackageFiles) {
         for entry in std::fs::read_dir(dir).unwrap() {
@@ -44,7 +51,7 @@ fn round_trips_synthetic_summary_basic_package() {
     assert_eq!(decoded_manifest.content_hash, manifest.content_hash);
     assert_eq!(decoded_package.summaries.len(), 3);
     assert_eq!(verify_source_index(tmp.path()).unwrap().len(), 1);
-    verify_summary_basic_dir(tmp.path()).unwrap();
+    verify_summary_basic_fixture(&decoded_package);
 }
 
 #[test]
@@ -1045,6 +1052,7 @@ fn docs_summary_basic_fixture_verifies_when_present() {
         .join("rcount-golden-packages")
         .join("summary-basic");
     if dir.exists() {
-        verify_summary_basic_dir(&dir).unwrap();
+        let (_, package) = read_package_dir(&dir).unwrap();
+        verify_summary_basic_fixture(&package);
     }
 }

@@ -6,6 +6,9 @@ authors.workspace = true
 license.workspace = true
 description = "RHIST unit-history data model and core lineage verifier"
 
+[package.metadata.bick]
+role = "contract"
+
 [dependencies]
 rctx-core = { path = "../rctx-core" }
 serde.workspace = true

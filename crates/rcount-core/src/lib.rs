@@ -3,17 +3,10 @@
 //! cohesive modules, all re-exported here to preserve the public API.
 
 pub(crate) use rayon::prelude::*;
-pub(crate) use serde::{Deserialize, Serialize};
-pub(crate) use serde_json::{Map, Value};
 pub(crate) use sha2::{Digest, Sha256};
 pub(crate) use std::collections::{BTreeMap, BTreeSet};
-pub(crate) use thiserror::Error;
 
-pub const RCOUNT_VERSION: &str = "0.1-draft";
-pub const SOURCE_HASH_PREFIX: &[u8] = b"RCOUNT_SOURCE_V1\0";
-pub const RECORD_HASH_PREFIX: &[u8] = b"RCOUNT_RECORD_V1\0";
 pub const FILE_HASH_PREFIX: &[u8] = b"RCOUNT_FILE_V1\0";
-pub const PACKAGE_HASH_PREFIX: &[u8] = b"RCOUNT_PACKAGE_V1\0";
 pub const EVENT_HASH_PREFIX: &[u8] = b"RCOUNT_EVENT_V1\0";
 pub const PROOF_HASH_PREFIX: &[u8] = b"RCOUNT_PROOF_V1\0";
 pub const RLA_MANIFEST_HASH_PREFIX: &[u8] = b"RCOUNT_RLA_MANIFEST_V1\0";
@@ -24,8 +17,6 @@ pub const CALIFORNIA_RLA_METHOD_ID: &str = "california-public-rla-v1";
 pub const CALIFORNIA_BALLOT_MANIFEST_FORMAT_ID: &str =
     "ca-post-election-rla-ballot-manifest-2019-10-15";
 pub const BRAVO_BALLOT_POLLING_METHOD_ID: &str = "bravo-ballot-polling-v1";
-pub const MINERVA_BALLOT_POLLING_METHOD_ID: &str = "minerva-ballot-polling-v1";
-pub const ATHENA_BALLOT_POLLING_METHOD_ID: &str = "athena-ballot-polling-v1";
 pub const KAPLAN_MARKOV_COMPARISON_METHOD_ID: &str = "kaplan-markov-comparison-v1";
 pub const ALPHA_MARTINGALE_METHOD_ID: &str = "alpha-martingale-v1";
 pub const SHANGRLA_ASSORTER_METHOD_ID: &str = "shangrla-assorter-v1";
@@ -44,16 +35,13 @@ pub const SYN_RCTX_L0_CROSSWALK_HASH: &str =
 pub const SYN_RHIST_L2_PACKAGE_HASH: &str =
     "sha256:2c391099d7b61ba0c27fd231376391aadec81de62a387e291a043ed18d69db0b";
 
-mod error;
 mod fixtures;
-mod model;
 mod validation;
 mod verify;
 mod verify_audit;
 
-pub use error::*;
 pub use fixtures::*;
-pub use model::*;
+pub use rcount_contract::*;
 pub(crate) use validation::*;
 pub use verify::*;
 pub use verify_audit::*;
