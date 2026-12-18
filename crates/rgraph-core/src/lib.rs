@@ -11,6 +11,7 @@ pub(crate) use thiserror::Error;
 mod components;
 mod connectivity;
 mod cut;
+pub mod rebalance;
 mod shortest_path;
 mod types;
 

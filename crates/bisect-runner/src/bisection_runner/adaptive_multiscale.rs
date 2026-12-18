@@ -135,7 +135,7 @@ fn run_multiscale_adaptive_impl<R: rand::Rng + rand::SeedableRng>(
     portable: bool,
 ) -> Result<(HashMap<usize, usize>, AdaptiveResult), String> {
     use bisect_ensemble::recom::RecomChain;
-    use bisect_multiscale::rebalance::rebalance;
+    use rgraph_core::rebalance::rebalance;
     use sha2::Digest;
 
     let geoids = geoids.ok_or_else(|| {
