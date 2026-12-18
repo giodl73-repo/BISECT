@@ -136,10 +136,3 @@ pub fn verify_source_index(dir: &Path) -> Result<Vec<SourceCheck>, RcountIoError
 pub fn source_file_hash(path: &Path) -> Result<String, RcountIoError> {
     Ok(source_bytes_hash(&fs::read(path)?))
 }
-
-pub fn verify_summary_basic_dir(dir: &Path) -> Result<(), RcountIoError> {
-    let (_, package) = read_package_dir(dir)?;
-    verify_package(&package)?;
-    verify_jurisdiction_total("syn-2024-mayor", "syn:jurisdiction:SYN", &package.summaries)?;
-    Ok(())
-}

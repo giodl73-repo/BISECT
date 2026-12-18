@@ -4,6 +4,7 @@ members = [
     "crates/rplan-io",
     "crates/rplan-audit",
     "crates/rplan-cli",
+    "crates/rcount-contract",
     "crates/rcount-core",
     "crates/rcount-stats",
     "crates/rcount-io",
