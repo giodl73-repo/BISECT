@@ -448,7 +448,6 @@ dependencies = [
 name = "bisect-pareto"
 version = "0.1.0"
 dependencies = [
- "bisect-ensemble",
  "rand",
  "rayon",
  "rgraph-core",
@@ -517,7 +516,6 @@ version = "0.1.0"
 name = "bisect-smc"
 version = "0.1.0"
 dependencies = [
- "bisect-ensemble",
  "libm",
  "rand",
  "rand_chacha",
@@ -3392,6 +3390,7 @@ dependencies = [
 name = "rgraph-core"
 version = "0.1.0"
 dependencies = [
+ "rand",
  "ropt-core",
  "rstat-core",
  "thiserror 2.0.18",

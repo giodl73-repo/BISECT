@@ -7,7 +7,6 @@ license.workspace = true
 description = "Sequential Monte Carlo redistricting — calibrated weighted plan sampling (G.7)"
 
 [dependencies]
-bisect-ensemble = { path = "../bisect-ensemble" }
 rgraph-core = { path = "../rgraph-core" }
 ropt-core = { path = "../ropt-core" }
 rand.workspace = true

@@ -10,6 +10,7 @@ description = "Reusable deterministic graph algorithms for civic analysis projec
 role = "kit"
 
 [dependencies]
+rand.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]

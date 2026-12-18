@@ -22,7 +22,7 @@ use rand::SeedableRng;
 use thiserror::Error;
 
 use crate::partial_plan::PartialPlan;
-use bisect_ensemble::spanning::random_spanning_tree_portable;
+use rgraph_core::spanning::random_spanning_tree_portable;
 
 #[derive(Debug, Error)]
 pub enum ProposeError {

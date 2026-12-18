@@ -12,6 +12,7 @@ mod components;
 mod connectivity;
 mod cut;
 mod shortest_path;
+pub mod spanning;
 mod types;
 
 pub use components::*;

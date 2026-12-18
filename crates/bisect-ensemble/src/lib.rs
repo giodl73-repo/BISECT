@@ -14,7 +14,7 @@ pub mod parallel_tempering;
 pub mod recom;
 pub mod search_evidence;
 pub mod short_burst_evidence;
-pub mod spanning;
+pub use rgraph_core::spanning;
 pub mod vra_recom;
 
 pub use forest_recom::ForestRecomChain;
