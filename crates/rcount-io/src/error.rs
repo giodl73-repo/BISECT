@@ -3,7 +3,7 @@ use crate::*;
 #[derive(Debug, Error)]
 pub enum RcountIoError {
     #[error("core error: {0}")]
-    Core(#[from] rcount_core::RcountCoreError),
+    Core(#[from] rcount_contract::RcountCoreError),
     #[error("json error: {0}")]
     Json(#[from] serde_json::Error),
     #[error("csv error: {0}")]

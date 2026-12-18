@@ -7,6 +7,7 @@ license.workspace = true
 description = "RCOUNT package directory read/write helpers"
 
 [dependencies]
+rcount-contract = { path = "../rcount-contract" }
 rcount-core = { path = "../rcount-core" }
 csv.workspace = true
 serde.workspace = true
