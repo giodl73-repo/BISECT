@@ -535,7 +535,18 @@ fn geosection_tuning_preserves_defaults_and_local_ratio_ranking() {
         assert_eq!((legacy.1,legacy.2),(defaults.1,defaults.2));
         for objective in ["cut","volume"] {
             for trials in [1,3] {
-                let actual = run_geosection_seeded_tuned(&adj,&pop,&edges,k,0.1,10,2,None,&centers,0.0,None,1.1,None,0.0,None,u64::MAX,objective,trials).unwrap();
+                let actual = run_geosection_seeded_tuned(
+                    &adj, &pop, &edges, k, 0.1, 10, 2, None, &centers, 0.0, None, 1.1, None, 0.0,
+                    None, u64::MAX, objective, trials,
+                );
+                if cfg!(feature = "c-ffi-engine") && (objective != "cut" || trials != 1) {
+                    assert_eq!(
+                        actual.unwrap_err(),
+                        "Advanced GeoSection METIS controls require the pure Rust engine."
+                    );
+                    continue;
+                }
+                let actual = actual.unwrap();
                 let mut best = (f64::INFINITY,0usize);
                 for left_k in 1..=k/2 {
                     let left = left_k as f32/k as f32;
