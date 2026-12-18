@@ -1,13 +1,12 @@
-use rcount_core::{
-    package_content_hash, verify_canvass_correction_event, verify_jurisdiction_total,
-    verify_package, AuditAlgorithmDecision, AuditAlgorithmRun, EquationPass, RationalValue,
+use rcount_contract::{
+    package_content_hash, AuditAlgorithmDecision, AuditAlgorithmRun, EquationPass, RationalValue,
     RcountCoreError, RcountPackage, ReportingUnitKind, StatusEventType, ALPHA_MARTINGALE_METHOD_ID,
     ATHENA_BALLOT_POLLING_METHOD_ID, AWAIRE_IRV_METHOD_ID, BATCH_COMPARISON_METHOD_ID,
     BAYESIAN_TABULATION_AUDIT_METHOD_ID, BRAVO_BALLOT_POLLING_METHOD_ID,
     KAPLAN_MARKOV_COMPARISON_METHOD_ID, MINERVA_BALLOT_POLLING_METHOD_ID, RAIRE_IRV_METHOD_ID,
     SOBA_OBSERVABLE_BALLOT_AUDIT_METHOD_ID, STRATIFIED_HYBRID_RLA_METHOD_ID,
 };
-use rcount_contract::package::{AuditPackageSource, RcountManifest, SourceCheck};
+use rcount_contract::package::{AuditPackageSource, LedgerValidator, RcountManifest, SourceCheck};
 use rcount_stats::{
     replay_bravo_ballot_polling, replay_fixed_bet_bounded_mean_martingale,
     replay_kaplan_markov_macro_bound, replay_kaplan_markov_taint_product,
@@ -25,7 +24,7 @@ pub const RCOUNT_AUDIT_TRANSCRIPT_VERSION: &str = "rcount-audit-transcript-v1";
 #[derive(Debug, Error)]
 pub enum RcountAuditError {
     #[error("core error: {0}")]
-    Core(#[from] rcount_core::RcountCoreError),
+    Core(#[from] rcount_contract::RcountCoreError),
     #[error("json error: {0}")]
     Json(#[from] serde_json::Error),
     #[error("filesystem error: {0}")]
@@ -133,10 +132,13 @@ pub fn replay_audit_algorithm_statistics(run: &AuditAlgorithmRun) -> AlgorithmRe
 }
 
 /// Verify package records and source evidence supplied by a storage adapter.
-pub fn verify_audit_package(source: &impl AuditPackageSource) -> VerificationTranscript {
+pub fn verify_audit_package(
+    source: &impl AuditPackageSource,
+    validator: &impl LedgerValidator,
+) -> VerificationTranscript {
     match source.read_package() {
         Ok((manifest, package)) => {
-            verify_loaded_package(&manifest, &package, source.verify_source_index())
+            verify_loaded_package(&manifest, &package, source.verify_source_index(), validator)
         }
         Err(err) => package_read_failure(err),
     }
@@ -380,7 +382,7 @@ fn minerva_rounds_from_steps(
     Ok(rounds)
 }
 
-fn minerva_declared_round_steps(run: &AuditAlgorithmRun) -> Vec<&rcount_core::AuditSampleStep> {
+fn minerva_declared_round_steps(run: &AuditAlgorithmRun) -> Vec<&rcount_contract::AuditSampleStep> {
     let uses_explicit_rounds = run
         .sample_steps
         .iter()
@@ -537,7 +539,7 @@ fn replay_kaplan_markov_macro_run(
 }
 
 struct ComputedStep<'a> {
-    declared: &'a rcount_core::AuditSampleStep,
+    declared: &'a rcount_contract::AuditSampleStep,
     statistic: Rational,
     p_value_ppm: u32,
     stop: bool,
@@ -616,7 +618,7 @@ fn boundary_algorithm_transcript(
 }
 
 fn bravo_observation_from_step(
-    step: &rcount_core::AuditSampleStep,
+    step: &rcount_contract::AuditSampleStep,
 ) -> Result<BravoObservation, &'static str> {
     match (
         step.assorter_value.numerator,
@@ -644,11 +646,12 @@ fn verify_loaded_package(
     manifest: &RcountManifest,
     package: &RcountPackage,
     source_verification: Result<Vec<SourceCheck>, impl std::fmt::Display>,
+    validator: &impl LedgerValidator,
 ) -> VerificationTranscript {
     let package_hash = package_content_hash(package).unwrap_or_else(|err| format!("error:{err}"));
     let mut checks = Vec::new();
 
-    match verify_package(package) {
+    match validator.verify_package(package) {
         Ok(report) => {
             checks.extend(report.passed.into_iter().map(pass_result));
         }
@@ -667,7 +670,7 @@ fn verify_loaded_package(
             .iter()
             .filter(|unit| unit.kind == ReportingUnitKind::JurisdictionTotal)
         {
-            match verify_jurisdiction_total(
+            match validator.verify_jurisdiction_total(
                 &contest.contest_id,
                 &jurisdiction_unit.reporting_unit_id,
                 &package.summaries,
@@ -691,7 +694,7 @@ fn verify_loaded_package(
         .iter()
         .any(|event| event.event_type == StatusEventType::Correction)
     {
-        match verify_canvass_correction_event(package) {
+        match validator.verify_canvass_correction_event(package) {
             Ok(pass) => checks.push(pass_result(pass)),
             Err(err) => checks.push(CheckResult {
                 equation_id: "canvass_correction_event".to_string(),
@@ -858,7 +861,7 @@ fn equation_id_for_core_error(err: &RcountCoreError) -> &'static str {
 
 #[cfg(test)]
 fn verify_package_dir(dir: &Path) -> VerificationTranscript {
-    verify_audit_package(&rcount_io::PackageDirectory(dir))
+    verify_audit_package(&rcount_io::PackageDirectory(dir), &rcount_core::StandardLedgerValidator)
 }
 
 #[cfg(test)]
@@ -899,7 +902,7 @@ mod tests {
         let files = rcount_io::write_package_files(&manifest, &package).unwrap();
         assert_eq!(
             transcript,
-            verify_audit_package(&rcount_io::PackageFileSource(&files))
+            verify_audit_package(&rcount_io::PackageFileSource(&files), &rcount_core::StandardLedgerValidator)
         );
         assert_eq!(transcript.status, VerificationStatus::Pass);
         assert_eq!(transcript.checks.len(), 5);

@@ -1,5 +1,6 @@
-use rcount_core::{
-    package_content_hash, verify_jurisdiction_total, verify_lineage_conservation, verify_package,
+use rcount_contract::package::LedgerValidator;
+use rcount_contract::{
+    package_content_hash,
     CountStatus, LineageKind, RcountPackage, RctxReference, ReportingUnit, ReportingUnitKind,
     ReportingUnitLineage, Selection, SelectionKind, SelectionTotal, Summary,
 };
@@ -18,7 +19,7 @@ pub const RCOUNT_DISTRICT_AGGREGATION_VERSION: &str = "0.1-draft";
 #[derive(Debug, Error)]
 pub enum RcountDistrictError {
     #[error("core error: {0}")]
-    Core(#[from] rcount_core::RcountCoreError),
+    Core(#[from] rcount_contract::RcountCoreError),
     #[error("io error: {0}")]
     Io(#[from] rcount_io::RcountIoError),
     #[error("rplan core error: {0}")]
@@ -140,6 +141,7 @@ pub struct SyntheticMultiElectionTranscript {
 }
 
 pub fn aggregate_package_dir_with_plan_path(
+    validator: &impl LedgerValidator,
     package_dir: &Path,
     plan_path: &Path,
     context_path: Option<&Path>,
@@ -154,6 +156,7 @@ pub fn aggregate_package_dir_with_plan_path(
         None => None,
     };
     aggregate_package_districts(
+        validator,
         &package,
         &plan_doc.plan,
         context.as_ref(),
@@ -256,20 +259,22 @@ pub fn synthetic_stale_plan_multi_election_harness(
 }
 
 pub fn verify_synthetic_multi_election_harness(
+    validator: &impl LedgerValidator,
     harness: &SyntheticMultiElectionHarness,
 ) -> Result<SyntheticMultiElectionTranscript, RcountDistrictError> {
     let mut cycle_checks = Vec::new();
     let mut district_aggregations = Vec::new();
 
     for cycle in &harness.cycles {
-        verify_package(&cycle.package)?;
-        verify_jurisdiction_total(
+        validator.verify_package(&cycle.package)?;
+        validator.verify_jurisdiction_total(
             &harness.contest_id,
             "syn:jurisdiction:SYN",
             &cycle.package.summaries,
         )?;
-        verify_lineage_conservation(&cycle.package)?;
+        validator.verify_lineage_conservation(&cycle.package)?;
         let aggregation = aggregate_package_districts(
+            validator,
             &cycle.package,
             &cycle.plan.plan,
             None,
@@ -300,6 +305,7 @@ pub fn verify_synthetic_multi_election_harness(
 }
 
 pub fn aggregate_package_districts(
+    validator: &impl LedgerValidator,
     package: &RcountPackage,
     plan: &DistrictPlan,
     context: Option<&RplanContext>,
@@ -307,13 +313,29 @@ pub fn aggregate_package_districts(
     contest_id: &str,
     status: CountStatus,
 ) -> Result<DistrictAggregationTranscript, RcountDistrictError> {
-    let bytes=crosswalk_path.map(std::fs::read).transpose()?;
-    aggregate_package_districts_bytes(package,plan,context,bytes.as_deref(),contest_id,status)
+    let bytes = crosswalk_path.map(std::fs::read).transpose()?;
+    aggregate_package_districts_bytes(
+        validator,
+        package,
+        plan,
+        context,
+        bytes.as_deref(),
+        contest_id,
+        status,
+    )
 }
 
 /// Aggregate using an optional exact NDJSON crosswalk without accessing disk.
-pub fn aggregate_package_districts_bytes(package:&RcountPackage, plan:&DistrictPlan, context:Option<&RplanContext>, crosswalk_bytes:Option<&[u8]>, contest_id:&str, status:CountStatus) -> Result<DistrictAggregationTranscript,RcountDistrictError> {
-    verify_package(package)?;
+pub fn aggregate_package_districts_bytes(
+    validator: &impl LedgerValidator,
+    package: &RcountPackage,
+    plan: &DistrictPlan,
+    context: Option<&RplanContext>,
+    crosswalk_bytes: Option<&[u8]>,
+    contest_id: &str,
+    status: CountStatus,
+) -> Result<DistrictAggregationTranscript, RcountDistrictError> {
+    validator.verify_package(package)?;
     plan.validate()?;
     validate_context_matches_plan(plan, context)?;
     let contest = package
@@ -596,7 +618,7 @@ fn index_plan_unit_summaries<'a>(
 }
 
 fn aggregate_direct(
-    contest: &rcount_core::Contest,
+    contest: &rcount_contract::Contest,
     package: &RcountPackage,
     plan: &DistrictPlan,
     contest_id: &str,
@@ -643,7 +665,7 @@ fn aggregate_direct(
 }
 
 fn aggregate_with_crosswalk(
-    contest: &rcount_core::Contest,
+    contest: &rcount_contract::Contest,
     package: &RcountPackage,
     plan: &DistrictPlan,
     crosswalks: &[rctx_core::CrosswalkRecord],
@@ -732,7 +754,7 @@ struct DistrictAccumulator {
 }
 
 impl DistrictAccumulator {
-    fn new(contest: &rcount_core::Contest) -> Self {
+    fn new(contest: &rcount_contract::Contest) -> Self {
         Self {
             selection_votes: contest
                 .selections
@@ -794,7 +816,7 @@ impl DistrictAccumulator {
 
     fn into_summary(
         self,
-        contest: &rcount_core::Contest,
+        contest: &rcount_contract::Contest,
         contest_id: &str,
         status: CountStatus,
         district_id: usize,
@@ -859,7 +881,7 @@ fn district_label(plan: &DistrictPlan, district_id: usize) -> String {
 }
 
 fn sum_sources_for_district(
-    contest: &rcount_core::Contest,
+    contest: &rcount_contract::Contest,
     contest_id: &str,
     status: CountStatus,
     district_id: usize,
@@ -1011,7 +1033,7 @@ fn synthetic_cycle_package(
     units: &[(&str, &str, Option<&str>, (i64, i64, i64, i64, i64, i64))],
     lineage: Vec<ReportingUnitLineage>,
 ) -> RcountPackage {
-    let contest = rcount_core::Contest {
+    let contest = rcount_contract::Contest {
         contest_id: contest_id.to_string(),
         title: "Synthetic Cycle Mayor".to_string(),
         vote_for: 1,
@@ -1063,7 +1085,7 @@ fn synthetic_cycle_package(
     summaries.push(jurisdiction_summary(contest_id, status, &summaries));
 
     RcountPackage {
-        rcount_version: rcount_core::RCOUNT_VERSION.to_string(),
+        rcount_version: rcount_contract::RCOUNT_VERSION.to_string(),
         contests: vec![contest],
         reporting_units,
         batches: vec![],
@@ -1163,6 +1185,7 @@ mod tests {
         let package = synthetic_summary_basic_package();
         let plan_doc = synthetic_summary_basic_rplan_document().unwrap();
         let transcript = aggregate_package_districts(
+            &rcount_core::StandardLedgerValidator,
             &package,
             &plan_doc.plan,
             None,
@@ -1200,6 +1223,7 @@ mod tests {
         }];
 
         let transcript = aggregate_package_districts(
+            &rcount_core::StandardLedgerValidator,
             &package,
             &plan_doc.plan,
             Some(&context),
@@ -1240,6 +1264,7 @@ mod tests {
         }];
 
         let transcript = aggregate_package_districts(
+            &rcount_core::StandardLedgerValidator,
             &package,
             &plan_doc.plan,
             Some(&context),
@@ -1253,7 +1278,7 @@ mod tests {
             transcript.rctx_crosswalk_hash.as_deref(),
             Some(crosswalk_hash.as_str())
         );
-        assert_eq!(transcript,aggregate_package_districts_bytes(&package,&plan_doc.plan,Some(&context),Some(&std::fs::read(&crosswalk_path).unwrap()),"syn-2024-mayor",CountStatus::Canvassed).unwrap());
+        assert_eq!(transcript,aggregate_package_districts_bytes(&rcount_core::StandardLedgerValidator,&package,&plan_doc.plan,Some(&context),Some(&std::fs::read(&crosswalk_path).unwrap()),"syn-2024-mayor",CountStatus::Canvassed).unwrap());
     }
 
     #[test]
@@ -1277,6 +1302,7 @@ mod tests {
         let context = synthetic_summary_basic_context(&plan_doc.plan).unwrap();
 
         let transcript = aggregate_package_districts(
+            &rcount_core::StandardLedgerValidator,
             &package,
             &plan_doc.plan,
             Some(&context),
@@ -1312,6 +1338,7 @@ mod tests {
         let package = synthetic_summary_basic_package();
 
         let transcript = aggregate_package_districts(
+            &rcount_core::StandardLedgerValidator,
             &package,
             &plan_doc.plan,
             Some(&context),
@@ -1355,6 +1382,7 @@ mod tests {
         }];
 
         let err = aggregate_package_districts(
+            &rcount_core::StandardLedgerValidator,
             &package,
             &plan_doc.plan,
             Some(&context),
@@ -1373,7 +1401,7 @@ mod tests {
     #[test]
     fn verifies_multi_election_harness_across_lineage_and_districts() {
         let harness = synthetic_multi_election_harness().unwrap();
-        let transcript = verify_synthetic_multi_election_harness(&harness).unwrap();
+        let transcript = verify_synthetic_multi_election_harness(&rcount_core::StandardLedgerValidator,&harness).unwrap();
 
         assert_eq!(transcript.cycle_count, 3);
         assert_eq!(transcript.district_aggregations.len(), 3);
@@ -1391,7 +1419,7 @@ mod tests {
     #[test]
     fn rejects_multi_election_harness_with_bad_lineage() {
         let harness = synthetic_bad_lineage_multi_election_harness().unwrap();
-        let err = verify_synthetic_multi_election_harness(&harness).unwrap_err();
+        let err = verify_synthetic_multi_election_harness(&rcount_core::StandardLedgerValidator,&harness).unwrap_err();
         assert!(matches!(
             err,
             RcountDistrictError::Core(
@@ -1403,7 +1431,7 @@ mod tests {
     #[test]
     fn rejects_multi_election_harness_with_stale_plan_unit() {
         let harness = synthetic_stale_plan_multi_election_harness().unwrap();
-        let err = verify_synthetic_multi_election_harness(&harness).unwrap_err();
+        let err = verify_synthetic_multi_election_harness(&rcount_core::StandardLedgerValidator,&harness).unwrap_err();
         assert!(matches!(
             err,
             RcountDistrictError::MissingPlanUnitSummary {

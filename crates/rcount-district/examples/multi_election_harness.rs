@@ -21,7 +21,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         )?;
     }
 
-    let transcript = verify_synthetic_multi_election_harness(&harness)?;
+    let transcript = verify_synthetic_multi_election_harness(&rcount_core::StandardLedgerValidator,&harness)?;
     std::fs::write(
         base_dir.join("multi-election-transcript.json"),
         serde_json::to_vec_pretty(&transcript)?,

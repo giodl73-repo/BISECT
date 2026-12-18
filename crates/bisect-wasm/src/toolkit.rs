@@ -154,10 +154,10 @@ pub fn execute(input: Value) -> Result<Value, String> {
             )
         }
         ToolRequest::VerifyCountFiles { files } => {
-            serde_json::to_value(rcount_audit::verify_audit_package(&rcount_io::PackageFileSource(&files))).map_err(|e|e.to_string())
+            serde_json::to_value(verify_rcount_files(&files)).map_err(|e|e.to_string())
         }
         ToolRequest::ReplayCountAudits { files } => {
-            let verification = rcount_audit::verify_audit_package(&rcount_io::PackageFileSource(&files));
+            let verification = verify_rcount_files(&files);
             let (_,package) = rcount_io::read_package_files(&files).map_err(|e|e.to_string())?;
             let runs: Vec<_> = package.audit_algorithm_runs.iter().map(rcount_audit::replay_audit_algorithm_statistics).collect();
             let status = if verification.status == rcount_audit::VerificationStatus::Fail || runs.iter().any(|r|r.status == rcount_audit::AlgorithmReplayStatus::Fail) {"fail"}
@@ -205,6 +205,13 @@ fn attach_demographic_csv(document:Value, context:Value, source_base64:String, b
     Ok(json!({"schema_version":"bisect-demographic-context-v1","context":context,"basis":basis,"source_label":source_label,"source_sha256":source_sha256,"demographics_sha256":demographics_sha256,"previous_context_hash":previous_context_hash,"context_hash":context.context_hash,"plan_hash":document.plan.plan_hash().map_err(|e|e.to_string())?,"unit_count":units.unit_ids.len(),"district_totals":district_totals,"source_boundary":"Counts aligned to the existing context unit order and included in its native hash. Original CSV bytes remain in the project. Source provenance and legal compliance are not authenticated; native RCTX field names remain total_vap/minority_vap for either explicitly selected count basis."}))
 }
 
+fn verify_rcount_files(files: &rcount_io::PackageFiles) -> rcount_audit::VerificationTranscript {
+    rcount_audit::verify_audit_package(
+        &rcount_io::PackageFileSource(files),
+        &rcount_core::StandardLedgerValidator,
+    )
+}
+
 fn aggregate_districts(files:rcount_io::PackageFiles, document:Value, context:Option<Value>, crosswalk_base64:Option<String>, contest_id:String, status:rcount_core::CountStatus, output_format:String) -> Result<Value,String> {
     use base64::{Engine,engine::general_purpose::STANDARD};
     const LIMIT:usize=8*1024*1024;
@@ -215,11 +222,11 @@ fn aggregate_districts(files:rcount_io::PackageFiles, document:Value, context:Op
     if plan.plan.k>500 {return Err("Browser aggregation supports at most 500 districts.".into());}
     let context=context.map(|value|rplan_io::read_rctx_str(&value.to_string())).transpose().map_err(|e|e.to_string())?;
     let crosswalk=crosswalk_base64.map(|source|{if source.len()>LIMIT.div_ceil(3)*4 {return Err("Crosswalk exceeds 8 MiB.".to_string());}let bytes=STANDARD.decode(source).map_err(|e|e.to_string())?;if bytes.is_empty()||bytes.len()>LIMIT{return Err("Select a nonempty crosswalk of at most 8 MiB.".into());}Ok(bytes)}).transpose()?;
-    let transcript=rcount_district::aggregate_package_districts_bytes(&package,&plan.plan,context.as_ref(),crosswalk.as_deref(),&contest_id,status).map_err(|e|e.to_string())?;
+    let transcript=rcount_district::aggregate_package_districts_bytes(&rcount_core::StandardLedgerValidator,&package,&plan.plan,context.as_ref(),crosswalk.as_deref(),&contest_id,status).map_err(|e|e.to_string())?;
     let exact=match output_format.as_str(){"json"=>serde_json::to_vec(&transcript),"pretty-json"=>serde_json::to_vec_pretty(&transcript),_=>return Err("Select json or pretty-json transcript output.".into())}.map_err(|e|e.to_string())?;
     if exact.len()>LIMIT {return Err("Aggregation transcript exceeds 8 MiB.".into());}
     let totals:Vec<_>=transcript.district_totals.iter().map(|district|json!({"district_id":district.district_id,"district_label":district.district_label,"source_reporting_unit_count":district.source_reporting_unit_ids.len(),"counted_ballots":district.summary.counted_ballots.to_string(),"undervotes":district.summary.undervotes.to_string(),"overvotes":district.summary.overvotes.to_string(),"blank_contests":district.summary.blank_contests.to_string(),"totals":district.summary.totals.iter().map(|total|json!({"selection_id":total.selection_id,"votes":total.votes.to_string()})).collect::<Vec<_>>()})).collect();
-    let verification=rcount_audit::verify_audit_package(&rcount_io::PackageFileSource(&files));
+    let verification=verify_rcount_files(&files);
     Ok(json!({"schema_version":"bisect-district-aggregation-v1","status":verification.status,"verification":verification,"contest_id":contest_id,"count_status":status,"district_totals":totals,"aggregation_checks":transcript.checks,"rplan_plan_hash":transcript.rplan_plan_hash,"rcount_package_content_hash":transcript.rcount_package_content_hash,"rctx_context_hash":transcript.rctx_context_hash,"rctx_crosswalk_hash":transcript.rctx_crosswalk_hash,"transcript_base64":STANDARD.encode(exact),"output_format":output_format,"source_boundary":"Shared native aggregation, including explicit integral crosswalk allocation. Counts are decimal strings in this view; the downloaded native transcript retains exact integer JSON. Package/source checks do not certify an election or authenticate imported provenance."}))
 }
 
@@ -234,7 +241,7 @@ fn import_ri_rla(sources:[String;3]) -> Result<Value,String> {
     manifest.created_by=rcount_io::CreatedBy{tool:"bisect-wasm-ri-rla-import".into(),version:env!("CARGO_PKG_VERSION").into()};
     let files=rcount_io::write_ri_2024_rep28_package_files(&bytes[0],&bytes[1],&bytes[2],&manifest,&package).map_err(|e|e.to_string())?;
     if files.values().map(Vec::len).sum::<usize>()>LIMIT {return Err("Generated RI audit package exceeds 8 MiB.".into());}
-    let verification=rcount_audit::verify_audit_package(&rcount_io::PackageFileSource(&files));
+    let verification=verify_rcount_files(&files);
     let encoded:std::collections::BTreeMap<_,_>=files.iter().map(|(path,bytes)|(path.clone(),STANDARD.encode(bytes))).collect();
     let summary=rcount_io::ri_2024_rep28_source_summary_bytes(&bytes[0],&bytes[2]).map_err(|e|e.to_string())?;
     Ok(json!({"schema_version":"bisect-election-import-v1","adapter":"ri-2024-rep28-rla","status":verification.status,"manifest":manifest,"package_files":encoded,"verification":verification,"source_summary":summary,
@@ -260,7 +267,7 @@ fn import_election(source_base64:String, metadata:ImportMetadata, nist:bool) -> 
     };
     let files=if nist {rcount_io::write_nist_cdf_package_files(&bytes,&manifest,&package)} else {rcount_io::write_statement_csv_package_files(&bytes,&manifest,&package)}.map_err(|e|e.to_string())?;
     if files.values().map(Vec::len).sum::<usize>()>LIMIT {return Err("Generated election package exceeds the 8 MiB portable-package limit.".into());}
-    let verification=rcount_audit::verify_audit_package(&rcount_io::PackageFileSource(&files));
+    let verification=verify_rcount_files(&files);
     let encoded:std::collections::BTreeMap<_,_>=files.iter().map(|(path,bytes)|(path.clone(),STANDARD.encode(bytes))).collect();
     Ok(json!({"schema_version":"bisect-election-import-v1","adapter":if nist {"nist-cdf-json"} else {"statement-csv"},"status":verification.status,
         "manifest":manifest,"package_files":encoded,"verification":verification,

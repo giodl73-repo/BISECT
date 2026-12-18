@@ -10,6 +10,16 @@ pub mod package;
 pub use error::RcountCoreError;
 pub use hash::{canonical_hash, package_content_hash, record_hash};
 
+pub const BRAVO_BALLOT_POLLING_METHOD_ID: &str = "bravo-ballot-polling-v1";
+pub const KAPLAN_MARKOV_COMPARISON_METHOD_ID: &str = "kaplan-markov-comparison-v1";
+pub const ALPHA_MARTINGALE_METHOD_ID: &str = "alpha-martingale-v1";
+pub const STRATIFIED_HYBRID_RLA_METHOD_ID: &str = "stratified-hybrid-rla-v1";
+pub const BATCH_COMPARISON_METHOD_ID: &str = "batch-comparison-v1";
+pub const RAIRE_IRV_METHOD_ID: &str = "raire-irv-v1";
+pub const AWAIRE_IRV_METHOD_ID: &str = "awaire-irv-v1";
+pub const BAYESIAN_TABULATION_AUDIT_METHOD_ID: &str = "bayesian-tabulation-audit-v1";
+pub const SOBA_OBSERVABLE_BALLOT_AUDIT_METHOD_ID: &str = "soba-observable-ballot-audit-v1";
+
 pub const RCOUNT_VERSION: &str = "0.1-draft";
 pub const SOURCE_HASH_PREFIX: &[u8] = b"RCOUNT_SOURCE_V1\0";
 pub const RECORD_HASH_PREFIX: &[u8] = b"RCOUNT_RECORD_V1\0";

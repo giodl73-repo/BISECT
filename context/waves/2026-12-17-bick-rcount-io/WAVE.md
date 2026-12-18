@@ -26,3 +26,18 @@ Locked offline validation passed 114 audit and CLI tests. The summary
 fixture produced identical transcripts from the native and in-memory
 adapters. The locked bisect-wasm check passed. BICK reports six blocking
 edges on this branch, with audit to I/O removed.
+
+## Ledger validation contract
+
+On BISECT base 2395f5a6, RCOUNT audit and district aggregation consume the
+same validation interface used in GRAPH. Native and browser entry points
+supply StandardLedgerValidator, which delegates to the existing core
+equations. Audit method identifiers now live in the contract and retain
+their existing core exports. Rust callers of the audit and district
+aggregation APIs now supply a validator.
+
+The locked offline audit, district and CLI suites passed 124 tests.
+The locked wasm32 compile check passed. BICK reports four remaining
+blocked edges on this stack. The audit and district dependencies on
+rcount-core remain available to examples and tests as development
+dependencies.
