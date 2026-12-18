@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DistrictComponents {
@@ -251,4 +252,63 @@ pub fn solve_report_json_with_model_artifact(
     model_artifact: IlpModelArtifact,
 ) -> Result<String, serde_json::Error> {
     IlpSolveReport::with_model_artifact(formulation, result, model_artifact).to_json_string()
+}
+
+/// Which solver backend to use.
+#[derive(Debug, Clone)]
+pub enum IlpSolver {
+    /// No solver — only generate the formulation summary. Always available.
+    FormulationOnly,
+    /// Call `glpsol` subprocess if in PATH.
+    Glpk { time_limit_secs: u64 },
+    /// Call `highs` subprocess if in PATH.
+    Highs { time_limit_secs: u64 },
+    /// U.16 branch-and-cut mode. Phase 1 records separation metadata only.
+    BranchAndCut {
+        mode: BranchAndCutMode,
+        incumbent_assignment: Option<Vec<usize>>,
+        solver_name: Option<String>,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VerifiedModelArtifact {
+    pub format: String,
+    pub path: PathBuf,
+    pub sha256: String,
+}
+
+/// Runtime operations required by the recursive ILP runner.
+pub trait IlpBackend: Sync {
+    fn build_formulation(
+        &self,
+        adjacency: &[Vec<usize>],
+        pop: &[i64],
+        k: usize,
+        pop_tolerance: f64,
+    ) -> IlpFormulation;
+
+    fn solve(
+        &self,
+        formulation: &IlpFormulation,
+        adjacency: &[Vec<usize>],
+        pop: &[i64],
+        k: usize,
+        pop_tolerance: f64,
+        solver: IlpSolver,
+        optimality_gap: f64,
+    ) -> IlpResult;
+
+    fn master_lp_string(
+        &self,
+        adjacency: &[Vec<usize>],
+        pop: &[i64],
+        k: usize,
+        pop_tolerance: f64,
+    ) -> Result<String, String>;
+
+    fn verify_model_artifact_for_report(
+        &self,
+        path: &Path,
+    ) -> Result<VerifiedModelArtifact, String>;
 }

@@ -11,7 +11,6 @@ bisect-ilp-contract = { path = "../bisect-ilp-contract" }
 bisect-schedule  = { path = "../bisect-schedule" }
 bisect-adjacency = { path = "../bisect-adjacency" }
 bisect-ensemble  = { path = "../bisect-ensemble" }
-bisect-ilp       = { path = "../bisect-ilp" }
 bisect-smc       = { path = "../bisect-smc" }
 metis-core       = { workspace = true }
 rgraph-core      = { path = "../rgraph-core" }
@@ -33,6 +32,7 @@ c-ffi-engine = ["dep:metis"]
 default = ["c-ffi-engine"]
 
 [dev-dependencies]
+bisect-ilp = { path = "../bisect-ilp" }
 bisect-core = { path = "../bisect-core" }
 tempfile = "3"
 

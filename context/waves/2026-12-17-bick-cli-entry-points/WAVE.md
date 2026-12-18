@@ -21,3 +21,16 @@ ignored. The locked native CLI and wasm32 compile checks passed.
 BICK reports zero internal dependencies for the contract and six
 blocking edges overall. The runner continues to call the ILP implementation
 for solver and model operations.
+
+## ILP runtime contract
+
+On base 6dc3cace, the CLI supplies the standard ILP backend to the
+runner's solve and audit entry points. It uses the existing solver,
+LP exporter, and model artifact verifier. Rust callers of those runner
+entry points now supply an ILP backend. The CLI's arguments and report
+records stay compatible.
+
+The runner uses bisect-ilp only as a development dependency. BICK no
+longer reports the production ILP edge and reports five blockers on
+this stack. Locked offline library suites passed 396 tests with 12
+ignored. Native CLI test compilation and the wasm32 check passed.

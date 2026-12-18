@@ -636,6 +636,7 @@ pub(crate) fn write_ilp_solve_report(
 }
 
 pub(crate) fn write_ilp_master_lp(
+    backend: &impl bisect_ilp_contract::IlpBackend,
     path: &Path,
     adjacency: &[Vec<usize>],
     pop: &[i64],
@@ -646,7 +647,7 @@ pub(crate) fn write_ilp_master_lp(
         std::fs::create_dir_all(parent).map_err(|e| format!("create ilp LP dir: {e}"))?;
     }
     let tmp_path = path.with_extension("tmp.lp");
-    let lp = bisect_ilp::master_lp_string(adjacency, pop, k, pop_tolerance)
+    let lp = backend.master_lp_string(adjacency, pop, k, pop_tolerance)
         .map_err(|e| format!("export ilp master LP: {e}"))?;
     std::fs::write(&tmp_path, lp).map_err(|e| format!("write ilp master LP tmp: {e}"))?;
     std::fs::rename(&tmp_path, path).map_err(|e| format!("publish ilp master LP: {e}"))
