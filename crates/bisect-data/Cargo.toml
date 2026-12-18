@@ -27,3 +27,6 @@ wkb = "0.7"
 
 [dev-dependencies]
 tempfile.workspace = true
+
+[package.metadata.bick]
+role = "implementation"

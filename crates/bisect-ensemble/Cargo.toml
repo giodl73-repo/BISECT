@@ -22,3 +22,6 @@ thiserror.workspace = true
 
 [dev-dependencies]
 bisect-adjacency = { path = "../bisect-adjacency" }
+
+[package.metadata.bick]
+role = "implementation"
