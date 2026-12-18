@@ -305,6 +305,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "bisect-geography",
+ "bisect-schedule",
  "csv",
  "rayon",
  "serde",
@@ -371,7 +372,7 @@ version = "0.1.0"
 name = "bisect-ilp"
 version = "0.1.0"
 dependencies = [
- "bisect-core",
+ "bisect-schedule",
  "rgraph-core",
  "rplan-audit",
  "rplan-io",
@@ -508,6 +509,10 @@ dependencies = [
  "sha2",
  "tempfile",
 ]
+
+[[package]]
+name = "bisect-schedule"
+version = "0.1.0"
 
 [[package]]
 name = "bisect-smc"
