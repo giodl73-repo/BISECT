@@ -8,7 +8,6 @@ description = "Census data loading: TIGER shapefiles, adjacency graphs"
 
 [dependencies]
 bisect-adjacency = { path = "../bisect-adjacency" }
-bisect-core = { path = "../bisect-core" }
 rmath-core = { path = "../rmath-core" }
 anyhow.workspace = true
 serde.workspace = true
