@@ -6,6 +6,9 @@ authors.workspace = true
 license.workspace = true
 description = "RHIST command-line verifier"
 
+[package.metadata.bick]
+role = "binary"
+
 [[bin]]
 name = "rhist"
 path = "src/main.rs"

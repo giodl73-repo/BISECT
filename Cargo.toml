@@ -22,6 +22,7 @@ members = [
     "crates/ropt-core",
     "crates/bisect-schedule",
     "crates/bisect-core",
+    "crates/bisect-adjacency",
     "crates/bisect-data",
     "crates/bisect-apportion",
     "crates/bisect-runner",

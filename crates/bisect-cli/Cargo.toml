@@ -6,6 +6,9 @@ authors.workspace = true
 license.workspace = true
 description = "bisect CLI binary — congressional redistricting via recursive bisection"
 
+[package.metadata.bick]
+role = "binary"
+
 [[bin]]
 name = "bisect"
 path = "src/main.rs"
