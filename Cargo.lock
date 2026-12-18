@@ -491,7 +491,6 @@ dependencies = [
  "bisect-ensemble",
  "bisect-ilp",
  "bisect-schedule",
- "bisect-smc",
  "clap",
  "metis",
  "metis-core",

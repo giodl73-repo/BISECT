@@ -31,7 +31,6 @@ mod nway_geo;
 mod percentile;
 mod short_burst;
 mod simulated_annealing;
-mod smc;
 
 pub use adaptive_multiscale::*;
 pub use bfs::*;
@@ -50,7 +49,6 @@ pub use nway_geo::*;
 pub use percentile::*;
 pub use short_burst::*;
 pub use simulated_annealing::*;
-pub use smc::*;
 
 #[cfg(test)]
 mod tests;
