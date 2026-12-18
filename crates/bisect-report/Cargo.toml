@@ -8,7 +8,6 @@ description = "RPLAN format, PlanManifest, validate/migrate, report/export/impor
 
 [dependencies]
 bisect-core = { path = "../bisect-core" }
-rplan-core = { path = "../rplan-core" }
 rplan-io = { path = "../rplan-io" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -27,4 +26,5 @@ base64 = "0.22"
 csv = "1"
 
 [dev-dependencies]
+rplan-core = { path = "../rplan-core" }
 tempfile = "3"
