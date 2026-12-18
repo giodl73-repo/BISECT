@@ -702,7 +702,7 @@ pub(crate) fn ri_ballot_polling_algorithm_runs(
             assertion_id: "assertion:ri-2024-rep28-top-two".to_string(),
             kind: AuditAssertionKind::PluralityWinnerLoser,
             assorter_id: "minerva-ballot-polling-top-two-v1".to_string(),
-            assorter_upper_bound: rcount_core::RationalValue {
+            assorter_upper_bound: rcount_contract::RationalValue {
                 numerator: 1,
                 denominator: 1,
             },
