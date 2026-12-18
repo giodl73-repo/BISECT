@@ -8,6 +8,7 @@ description = "Core redistricting algorithm — graph partitioning, bisection tr
 
 [dependencies]
 bisect-geography = { path = "../bisect-geography" }
+bisect-schedule = { path = "../bisect-schedule" }
 rayon.workspace = true
 serde.workspace = true
 serde_json.workspace = true

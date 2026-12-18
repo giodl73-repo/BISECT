@@ -6,8 +6,11 @@ authors.workspace = true
 license.workspace = true
 description = "Exact redistricting via Integer Linear Programming — generates MPS/LP files (U.6)"
 
+[package.metadata.bick]
+role = "implementation"
+
 [dependencies]
-bisect-core = { path = "../bisect-core" }
+bisect-schedule = { path = "../bisect-schedule" }
 rgraph-core = { path = "../rgraph-core" }
 sha2.workspace = true
 serde.workspace = true

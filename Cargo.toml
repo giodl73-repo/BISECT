@@ -21,6 +21,7 @@ members = [
     "crates/rmath-core",
     "crates/ropt-core",
     "crates/bisect-geography",
+    "crates/bisect-schedule",
     "crates/bisect-core",
     "crates/bisect-adjacency",
     "crates/bisect-data",
