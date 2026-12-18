@@ -524,7 +524,7 @@ name = "bisect-tui"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "bisect-cli",
+ "bisect-data",
  "bisect-report",
  "crossterm 0.28.1",
  "ratatui",
