@@ -1,4 +1,19 @@
-use crate::*;
+//! Shared RCOUNT count-ledger and audit evidence types.
+
+use serde::{Deserialize, Serialize};
+
+mod error;
+mod hash;
+
+pub use error::RcountCoreError;
+pub use hash::{canonical_hash, package_content_hash, record_hash};
+
+pub const RCOUNT_VERSION: &str = "0.1-draft";
+pub const SOURCE_HASH_PREFIX: &[u8] = b"RCOUNT_SOURCE_V1\0";
+pub const RECORD_HASH_PREFIX: &[u8] = b"RCOUNT_RECORD_V1\0";
+pub const PACKAGE_HASH_PREFIX: &[u8] = b"RCOUNT_PACKAGE_V1\0";
+pub const MINERVA_BALLOT_POLLING_METHOD_ID: &str = "minerva-ballot-polling-v1";
+pub const ATHENA_BALLOT_POLLING_METHOD_ID: &str = "athena-ballot-polling-v1";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
