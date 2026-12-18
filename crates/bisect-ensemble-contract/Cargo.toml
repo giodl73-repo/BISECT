@@ -1,0 +1,10 @@
+[package]
+name = "bisect-ensemble-contract"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "BISECT local ensemble sampling inputs and entry points"
+
+[package.metadata.bick]
+role = "contract"

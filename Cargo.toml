@@ -37,6 +37,7 @@ members = [
     "crates/bisect-wasm",
     "crates/bisect-spanning",
     "crates/bisect-ensemble",
+    "crates/bisect-ensemble-contract",
     "crates/bisect-smc",
     "crates/bisect-pareto",
     "crates/bisect-ilp",

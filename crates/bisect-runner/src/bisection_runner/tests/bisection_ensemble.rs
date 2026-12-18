@@ -8,6 +8,7 @@ fn bisection_ensemble_produces_valid_2_partition() {
     let ew = HashMap::new();
     let tracts: HashSet<usize> = (0..16).collect();
     let (left, right) = split_subgraph_bisection_ensemble(
+        bisect_ensemble::recom::sample_recom_percentile,
         &adj,
         &pop,
         &ew,
@@ -37,6 +38,7 @@ fn bisection_ensemble_p0_equals_standard_bisection_on_small_graph() {
     let ew = HashMap::new();
     let tracts: HashSet<usize> = (0..16).collect();
     let (l_ens, r_ens) = split_subgraph_bisection_ensemble(
+        bisect_ensemble::recom::sample_recom_percentile,
         &adj,
         &pop,
         &ew,
@@ -66,7 +68,7 @@ fn bisection_ensemble_with_search_produces_k2_partition() {
         10,
         Some(42),
         None,
-        Some((0.5, 30)),
+        Some(bisect_ensemble::recom::portable_recom_search(0.5, 30)),
     )
     .expect("bisection-ensemble run_all_splits must succeed");
     assert_eq!(result.len(), 20);
@@ -195,6 +197,7 @@ fn bisection_ensemble_preserves_asymmetric_target_orientation() {
     for (fraction, expected_left) in [(1.0f32 / 3.0, 10), (0.4, 12), (2.0 / 3.0, 20)] {
         for percentile in [0.0, 0.5, 1.0] {
             let (left, right) = split_subgraph_bisection_ensemble(
+                bisect_ensemble::recom::sample_recom_percentile,
                 &adj, &pop, &ew, &tracts, 1.005, 100, Some(42),
                 Some(vec![fraction, 1.0 - fraction]), 60, percentile,
             ).unwrap();
@@ -221,7 +224,7 @@ fn bisection_ensemble_zero_steps_and_small_regions_match_initialization() {
         let ew = HashMap::new();
         let initial = split_subgraph(&adj, &pop, 1, &ew, &tracts, 1.05, 100, Some(42), None, None).unwrap();
         for steps in if size <= 4 { vec![0, 20] } else { vec![0] } {
-            let actual = split_subgraph_bisection_ensemble(&adj, &pop, &ew, &tracts, 1.05, 100, Some(42), None, steps, 1.0).unwrap();
+            let actual = split_subgraph_bisection_ensemble(bisect_ensemble::recom::sample_recom_percentile, &adj, &pop, &ew, &tracts, 1.05, 100, Some(42), None, steps, 1.0).unwrap();
             assert_eq!(actual, initial);
         }
     }
@@ -232,6 +235,6 @@ fn bisection_ensemble_high_seed_is_reproducible() {
     let (adj, pop) = small_grid(6, 5);
     let tracts = (0..30).collect();
     let ew = HashMap::new();
-    let run = || split_subgraph_bisection_ensemble(&adj, &pop, &ew, &tracts, 1.1, 100, Some(4294967297), Some(vec![0.4, 0.6]), 60, 0.5).unwrap();
+    let run = || split_subgraph_bisection_ensemble(bisect_ensemble::recom::sample_recom_percentile, &adj, &pop, &ew, &tracts, 1.1, 100, Some(4294967297), Some(vec![0.4, 0.6]), 60, 0.5).unwrap();
     assert_eq!(run(), run());
 }

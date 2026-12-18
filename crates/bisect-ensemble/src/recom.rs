@@ -18,6 +18,42 @@ use rand::seq::SliceRandom;
 use rand::Rng;
 use std::collections::{HashMap, HashSet};
 
+/// Select a plan using the portable local ReCom search.
+pub fn sample_recom_percentile(
+    request: bisect_ensemble_contract::RecomPercentileRequest,
+) -> Vec<u32> {
+    use rand::SeedableRng;
+    use rand_chacha::ChaCha12Rng;
+
+    let mut rng = ChaCha12Rng::seed_from_u64(request.seed);
+    let mut chain = match request.target_populations {
+        Some(targets) => RecomChain::new_with_target_pops(
+            request.adjacency,
+            request.population,
+            request.initial_assignment,
+            targets.to_vec(),
+            request.tolerance,
+        ),
+        None => RecomChain::new(
+            request.adjacency,
+            request.population,
+            request.initial_assignment,
+            2,
+            request.tolerance,
+        ),
+    };
+    chain.sample_portable_percentile(&mut rng, request.steps, request.percentile)
+}
+
+/// Configure the Ensemble implementation for recursive local ReCom.
+pub fn portable_recom_search(percentile: f64, steps: usize) -> bisect_ensemble_contract::RecomSearch {
+    bisect_ensemble_contract::RecomSearch {
+        percentile,
+        steps,
+        sampler: sample_recom_percentile,
+    }
+}
+
 /// Maximum number of spanning tree resamples before pair reselection.
 const MAX_TREE_RESAMPLES: usize = 10;
 

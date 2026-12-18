@@ -1,4 +1,5 @@
 use super::*;
+use bisect_ensemble_contract::{RecomPercentileRequest, RecomPercentileSampler};
 
 // ── BisectionEnsemble ─────────────────────────────────────────────────────────
 
@@ -12,6 +13,7 @@ use super::*;
 /// local feasibility sample. Target populations retain the prescribed seat ratio,
 /// including unequal splits; feasibility is still limited by the input graph.
 pub fn split_subgraph_bisection_ensemble(
+    sampler: RecomPercentileSampler,
     adjacency: &[Vec<usize>],
     vwgt: &[i64],
     edge_weights: &HashMap<(usize, usize), f64>,
@@ -23,12 +25,13 @@ pub fn split_subgraph_bisection_ensemble(
     ensemble_steps: usize,
     p: f64,
 ) -> Result<(HashSet<usize>, HashSet<usize>), String> {
-    split_subgraph_bisection_ensemble_tuned(adjacency,vwgt,edge_weights,tract_indices,ufactor,niter,base_seed,tpwgts,ensemble_steps,p,"cut",1)
+    split_subgraph_bisection_ensemble_tuned(sampler, adjacency,vwgt,edge_weights,tract_indices,ufactor,niter,base_seed,tpwgts,ensemble_steps,p,"cut",1)
 }
 
 /// Explicit METIS initialization; local sampling retains the same policy.
 #[allow(clippy::too_many_arguments)]
 pub fn split_subgraph_bisection_ensemble_tuned(
+    sampler: RecomPercentileSampler,
     adjacency:&[Vec<usize>],vwgt:&[i64],edge_weights:&HashMap<(usize,usize),f64>,
     tract_indices:&HashSet<usize>,ufactor:f64,niter:u32,base_seed:Option<u64>,
     tpwgts:Option<Vec<f32>>,ensemble_steps:usize,p:f64,objective:&str,trials:u32,
@@ -36,8 +39,6 @@ pub fn split_subgraph_bisection_ensemble_tuned(
     if !["cut","volume"].contains(&objective) || !(1..=100).contains(&trials) {
         return Err("Invalid local ensemble METIS initialization controls.".into());
     }
-    use rand_chacha::ChaCha12Rng;
-    use rand::SeedableRng;
 
     // Fall back to standard METIS bisection for very small regions.
     if tract_indices.len() <= 4 {
@@ -63,8 +64,6 @@ pub fn split_subgraph_bisection_ensemble_tuned(
         .enumerate()
         .map(|(i, &g)| (g, i as u32))
         .collect();
-    #[allow(unused_imports)]
-    use bisect_ensemble::recom::RecomChain;
 
     let local_adj: Vec<Vec<u32>> = sorted
         .iter()
@@ -95,24 +94,20 @@ pub fn split_subgraph_bisection_ensemble_tuned(
         .map(|g| if init_left.contains(g) { 1 } else { 2 })
         .collect();
 
-    // Run local ReCom ensemble.
-    let seed = base_seed.unwrap_or(0xDEAD_BEEF_CAFE_1234);
-    let mut rng = ChaCha12Rng::seed_from_u64(seed);
-    let total_pop: f64 = local_pop.iter().map(|&p| p as f64).sum();
-    let chain_tolerance = ufactor - 1.0;
-    let mut chain = if let Some(ref tw) = tpwgts {
-        RecomChain::new_with_target_pops(
-            local_adj,
-            local_pop,
-            initial_assignment,
-            vec![tw[0] as f64 * total_pop, tw[1] as f64 * total_pop],
-            chain_tolerance,
-        )
-    } else {
-        RecomChain::new(local_adj, local_pop, initial_assignment, 2, chain_tolerance)
-    };
-
-    let chosen = chain.sample_portable_percentile(&mut rng, ensemble_steps, p);
+    let target_populations = tpwgts.as_ref().map(|weights| {
+        let total: f64 = local_pop.iter().map(|&population| population as f64).sum();
+        [weights[0] as f64 * total, weights[1] as f64 * total]
+    });
+    let chosen = sampler(RecomPercentileRequest {
+        adjacency: local_adj,
+        population: local_pop,
+        initial_assignment,
+        target_populations,
+        tolerance: ufactor - 1.0,
+        seed: base_seed.unwrap_or(0xDEAD_BEEF_CAFE_1234),
+        steps: ensemble_steps,
+        percentile: p,
+    });
 
     let left: HashSet<usize> = sorted
         .iter()
