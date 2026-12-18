@@ -1,38 +1,10 @@
 use rplan_core::{canonical_sha256, DistrictPlan, RplanContext, SourceHashes, SubdivisionContext};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
-use thiserror::Error;
+pub use rplan_core::{AlgorithmLineage, AuditError};
 
 pub const AUDIT_CERTIFICATE_SCHEMA_VERSION: &str = "audit-certificate-v1";
 pub const LEGAL_PROFILE_SCHEMA_VERSION: &str = "legal-profile-v1";
-
-#[derive(Debug, Error)]
-pub enum AuditError {
-    #[error("core error: {0}")]
-    Core(#[from] rplan_core::RplanCoreError),
-    #[error("certificate content hash error: {0}")]
-    Hash(String),
-    #[error("certificate schema version mismatch: {0}")]
-    CertificateSchema(String),
-    #[error("certificate id mismatch: expected {expected}, found {found}")]
-    CertificateIdMismatch { expected: String, found: String },
-    #[error("certificate content hash mismatch: expected {expected}, found {found}")]
-    CertificateContentHashMismatch { expected: String, found: String },
-    #[error("certificate plan hash mismatch: expected {expected}, found {found}")]
-    CertificatePlanHashMismatch { expected: String, found: String },
-    #[error("certificate plan schema mismatch: expected {expected}, found {found}")]
-    CertificatePlanSchemaMismatch { expected: String, found: String },
-    #[error("certificate context hash mismatch: expected {expected}, found {found}")]
-    CertificateContextHashMismatch { expected: String, found: String },
-    #[error("certificate requires context hash {0}, but no context was supplied")]
-    CertificateContextMissing(String),
-    #[error("certificate source hashes do not match context source hashes")]
-    CertificateSourceHashesMismatch,
-    #[error("algorithm lineage extra uses reserved certificate field: {0}")]
-    AlgorithmLineageExtraReservedField(String),
-    #[error("state legislative audit requires an explicit legal profile")]
-    MissingStateLegislativeProfile,
-}
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -147,37 +119,6 @@ pub struct SolverProvenance {
     pub time_limit_secs: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub optimality_gap: Option<f64>,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct AlgorithmLineage {
-    pub producer_crate: String,
-    pub producer_version: String,
-    pub method: String,
-    pub parent_plan_hashes: Vec<String>,
-    pub parameters_hash: String,
-    pub extra: serde_json::Value,
-}
-
-impl AlgorithmLineage {
-    pub fn new(
-        producer_crate: impl Into<String>,
-        producer_version: impl Into<String>,
-        method: impl Into<String>,
-        parent_plan_hashes: Vec<String>,
-        extra: serde_json::Value,
-    ) -> Result<Self, AuditError> {
-        let lineage = Self {
-            producer_crate: producer_crate.into(),
-            producer_version: producer_version.into(),
-            method: method.into(),
-            parent_plan_hashes,
-            parameters_hash: canonical_sha256(&extra).map_err(AuditError::from)?,
-            extra,
-        };
-        validate_algorithm_lineage_extra(&lineage)?;
-        Ok(lineage)
-    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -395,7 +336,7 @@ pub fn audit_plan_with_lineage(
         return Err(AuditError::MissingStateLegislativeProfile);
     }
     if let Some(lineage) = &algorithm_lineage {
-        validate_algorithm_lineage_extra(lineage)?;
+        lineage.validate_extra()?;
     }
 
     let requested: BTreeSet<AuditConstraint> = constraints.iter().cloned().collect();
@@ -469,7 +410,7 @@ pub fn verify_audit_certificate(
         ));
     }
     if let Some(lineage) = &certificate.algorithm_lineage {
-        validate_algorithm_lineage_extra(lineage)?;
+        lineage.validate_extra()?;
     }
 
     let computed_content_hash = certificate_content_hash(certificate)?;
@@ -532,37 +473,6 @@ pub fn verify_audit_certificate(
         context_hash: certificate.context_hash.clone(),
         result: certificate.result.clone(),
     })
-}
-
-fn validate_algorithm_lineage_extra(lineage: &AlgorithmLineage) -> Result<(), AuditError> {
-    let Some(extra) = lineage.extra.as_object() else {
-        return Ok(());
-    };
-    const RESERVED_CERTIFICATE_FIELDS: &[&str] = &[
-        "schema_version",
-        "certificate_id",
-        "generated_at_utc",
-        "content_hash",
-        "plan_hash",
-        "plan_schema_version",
-        "context_hash",
-        "legal_profile_hash",
-        "legal_profile",
-        "source_hashes",
-        "runtime",
-        "algorithm_lineage",
-        "result",
-        "checks",
-        "warnings",
-    ];
-    for field in RESERVED_CERTIFICATE_FIELDS {
-        if extra.contains_key(*field) {
-            return Err(AuditError::AlgorithmLineageExtraReservedField(
-                (*field).to_string(),
-            ));
-        }
-    }
-    Ok(())
 }
 
 fn check_plan_shape(plan: &DistrictPlan, context: Option<&RplanContext>) -> AuditCheck {
