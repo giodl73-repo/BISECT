@@ -774,12 +774,13 @@ pub fn execute(request: Request) -> Result<Value, String> {
                     run_merge_split(a, p, &e, k, t, it, seed, o.steps, q)?
                 },
                 "short-burst" => {
-                    run_short_burst(a, p, &e, k, t, it, seed, o.burst_length.unwrap_or(20), o.n_bursts.unwrap_or(o.steps.div_ceil(20)), q)?.0
+                    run_short_burst(bisect_ensemble::short_burst::sample_recom_burst, a, p, &e, k, t, it, seed, o.burst_length.unwrap_or(20), o.n_bursts.unwrap_or(o.steps.div_ceil(20)), q)?.0
                 }
                 "short-burst-forest" => {
-                    run_short_burst_forest(a, p, &e, k, t, it, seed, o.burst_length.unwrap_or(20), o.n_bursts.unwrap_or(o.steps.div_ceil(20)), q)?
+                    run_short_burst_forest(bisect_ensemble::short_burst::sample_forest_burst, a, p, &e, k, t, it, seed, o.burst_length.unwrap_or(20), o.n_bursts.unwrap_or(o.steps.div_ceil(20)), q)?
                 }
                 "short-burst-merge-split" => run_short_burst_merge_split(
+                    bisect_ensemble::short_burst::sample_merge_split_burst,
                     a,
                     p,
                     &e,

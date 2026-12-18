@@ -34,3 +34,16 @@ or the configured ReCom search.
 The contract has zero internal dependencies. The runner still constructs
 chains directly for other sampler modes. Locked offline checks passed
 14 runner tests, 107 Ensemble tests, and native CLI and WASM compilation.
+
+## Short-burst sampler contract
+
+On base bbe1d8cb, the CLI and WASM entry points select the ReCom, forest
+ReCom, or merge-split burst sampler. The runner retains initial
+partitioning, burst seed derivation and endpoint ranking. Ensemble
+owns chain construction, portable RNG draws and endpoint sampling.
+The original per-step seed domains are preserved. Rust callers now
+supply the sampler for each short-burst entry point.
+
+Locked offline validation passed 17 short-burst tests with two ignored.
+The locked native CLI test build and WASM compile check passed. The
+runner still has a direct Ensemble dependency for the other sampler modes.

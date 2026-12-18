@@ -2569,6 +2569,7 @@ fn run_single_state(cfg: &StateConfig) -> Result<(), String> {
                             ),
                         );
                         let (result, b_seeds, b_idx) = run_short_burst(
+                            bisect_ensemble::short_burst::sample_recom_burst,
                             &graph.adjacency,
                             &vwgt,
                             &edge_weights,
@@ -2594,6 +2595,7 @@ fn run_single_state(cfg: &StateConfig) -> Result<(), String> {
                         status(cfg.position, &format!("{}: short-burst-forest p={:.2} {} bursts x {} steps into {} districts",
                            cfg.state_code, p, n_bursts, burst_length, num_districts));
                         run_short_burst_forest(
+                            bisect_ensemble::short_burst::sample_forest_burst,
                             &graph.adjacency,
                             &vwgt,
                             &edge_weights,
@@ -2616,6 +2618,7 @@ fn run_single_state(cfg: &StateConfig) -> Result<(), String> {
                         status(cfg.position, &format!("{}: short-burst-merge-split p={:.2} {} bursts x {} steps into {} districts",
                            cfg.state_code, p, n_bursts, burst_length, num_districts));
                         run_short_burst_merge_split(
+                            bisect_ensemble::short_burst::sample_merge_split_burst,
                             &graph.adjacency,
                             &vwgt,
                             &edge_weights,
