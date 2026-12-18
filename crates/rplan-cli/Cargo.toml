@@ -6,6 +6,9 @@ authors.workspace = true
 license.workspace = true
 description = "RPLAN command-line tools"
 
+[package.metadata.bick]
+role = "binary"
+
 [[bin]]
 name = "rplan"
 path = "src/main.rs"

@@ -1,4 +1,4 @@
-use bisect_data::deserialize_adjacency;
+use bisect_adjacency::deserialize_adjacency;
 /// Adjacency graph loader — native Rust, no Python subprocess.
 ///
 /// Reads `.adj.bin` (binary format) + `_geoids.json` (GEOID mapping).
@@ -6,7 +6,7 @@ use bisect_data::deserialize_adjacency;
 /// transition is backward-compatible.
 ///
 /// The `.adj.bin` format is written by `bisect_py.adjacency_to_bin()` and
-/// read by `bisect_data::deserialize_adjacency()`. It is ~2-5× smaller than
+/// read by `bisect_adjacency::deserialize_adjacency()`. It is ~2-5× smaller than
 /// pkl and loads in <1ms (vs ~200ms for the Python shim).
 use std::collections::HashMap;
 use std::path::Path;
