@@ -6,6 +6,9 @@ authors.workspace = true
 license.workspace = true
 description = "Generic RPLAN district-plan domain model, context model, and canonical hashing"
 
+[package.metadata.bick]
+role = "contract"
+
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true

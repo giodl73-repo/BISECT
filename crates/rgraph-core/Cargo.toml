@@ -6,6 +6,9 @@ authors.workspace = true
 license.workspace = true
 description = "Reusable deterministic graph algorithms for civic analysis projects"
 
+[package.metadata.bick]
+role = "kit"
+
 [dependencies]
 thiserror.workspace = true
 
