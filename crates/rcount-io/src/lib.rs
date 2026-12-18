@@ -9,7 +9,6 @@ pub(crate) use rcount_contract::{
     StatusEvent, Summary, ATHENA_BALLOT_POLLING_METHOD_ID, MINERVA_BALLOT_POLLING_METHOD_ID,
     RCOUNT_VERSION, SOURCE_HASH_PREFIX,
 };
-pub(crate) use rcount_core::{verify_jurisdiction_total, verify_package};
 pub(crate) use serde::{Deserialize, Serialize};
 pub(crate) use serde_json::Value;
 pub(crate) use sha2::{Digest, Sha256};
