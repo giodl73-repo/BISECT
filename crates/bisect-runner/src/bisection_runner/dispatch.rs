@@ -617,18 +617,18 @@ pub(crate) fn write_intermediate_round(
 
 pub(crate) fn write_ilp_solve_report(
     path: &Path,
-    formulation: bisect_ilp::IlpFormulation,
-    result: bisect_ilp::IlpResult,
-    model_artifact: Option<bisect_ilp::IlpModelArtifact>,
+    formulation: bisect_ilp_contract::IlpFormulation,
+    result: bisect_ilp_contract::IlpResult,
+    model_artifact: Option<bisect_ilp_contract::IlpModelArtifact>,
 ) -> Result<(), String> {
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(|e| format!("create ilp report dir: {e}"))?;
     }
     let tmp_path = path.with_extension("tmp.json");
     let json = if let Some(model_artifact) = model_artifact {
-        bisect_ilp::solve_report_json_with_model_artifact(formulation, result, model_artifact)
+        bisect_ilp_contract::solve_report_json_with_model_artifact(formulation, result, model_artifact)
     } else {
-        bisect_ilp::solve_report_json(formulation, result)
+        bisect_ilp_contract::solve_report_json(formulation, result)
     }
     .map_err(|e| format!("serialize ilp solve report: {e}"))?;
     std::fs::write(&tmp_path, json).map_err(|e| format!("write ilp solve report tmp: {e}"))?;
@@ -655,7 +655,7 @@ pub(crate) fn write_ilp_master_lp(
 pub(crate) fn ilp_model_artifact_for_report(
     report_path: &Path,
     model_path: &Path,
-) -> Result<bisect_ilp::IlpModelArtifact, String> {
+) -> Result<bisect_ilp_contract::IlpModelArtifact, String> {
     let parent = report_path
         .parent()
         .ok_or_else(|| format!("ilp report path has no parent: {}", report_path.display()))?;
@@ -668,7 +668,7 @@ pub(crate) fn ilp_model_artifact_for_report(
     let model_bytes = std::fs::read(model_path)
         .map_err(|e| format!("hash ilp model LP {}: {e}", model_path.display()))?;
     let sha256 = format!("{:x}", sha2::Sha256::digest(&model_bytes));
-    Ok(bisect_ilp::IlpModelArtifact {
+    Ok(bisect_ilp_contract::IlpModelArtifact {
         format: "cplex-lp".to_string(),
         path: rel_path,
         sha256,

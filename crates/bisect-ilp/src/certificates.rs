@@ -4,54 +4,12 @@
 //! incumbent has violated connectivity cuts and distinguishes true lazy
 //! callbacks from iterative solve-separate-resolve separation.
 
-use crate::connectivity_cuts::{separate_connectivity_cuts, ConnectivityCut};
-use serde::{Deserialize, Serialize};
+use crate::connectivity_cuts::separate_connectivity_cuts;
 use std::collections::BTreeSet;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub enum BranchAndCutMode {
-    LazyCallback,
-    IterativeSeparation,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub enum BranchAndCutSeparationStatus {
-    NoViolatedCuts,
-    ViolatedConnectivityCuts,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct BranchAndCutCertificate {
-    pub schema_version: String,
-    pub mode: BranchAndCutMode,
-    pub status: BranchAndCutSeparationStatus,
-    pub k: usize,
-    pub n_vertices: usize,
-    pub cut_count: usize,
-    pub disconnected_districts: Vec<usize>,
-    pub cuts: Vec<ConnectivityCut>,
-    pub lower_bound: Option<f64>,
-    pub incumbent_objective: Option<f64>,
-    pub optimality_gap: Option<f64>,
-    pub solver_name: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub exact_search: Option<ExactSearchStats>,
-    pub solver_mode_note: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct ExactSearchStats {
-    pub search_strategy: String,
-    pub search_limit_vertices: usize,
-    pub nodes_visited: usize,
-    pub pruned_by_bound: usize,
-    pub pruned_by_population: usize,
-    pub complete_assignments_checked: usize,
-    pub connected_feasible_assignments: usize,
-    pub incumbent_updates: usize,
-}
+pub use bisect_ilp_contract::{
+    BranchAndCutCertificate, BranchAndCutMode, BranchAndCutSeparationStatus, ExactSearchStats,
+};
 
 pub fn branch_and_cut_certificate(
     adjacency: &[Vec<usize>],

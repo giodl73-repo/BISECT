@@ -356,7 +356,7 @@ fn verify_report(report: &Path) -> IlpAuditRecord {
     }
 }
 
-fn read_solve_report(report: &Path) -> Result<bisect_ilp::IlpSolveReport, String> {
+fn read_solve_report(report: &Path) -> Result<bisect_ilp_contract::IlpSolveReport, String> {
     let bytes = std::fs::read(report)
         .map_err(|e| format!("read solve report {}: {e}", report.display()))?;
     serde_json::from_slice(&bytes)
