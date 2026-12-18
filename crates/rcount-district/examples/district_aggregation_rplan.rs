@@ -57,6 +57,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     )?;
 
     let transcript = aggregate_package_districts(
+        &rcount_core::StandardLedgerValidator,
         &package,
         &plan_doc.plan,
         Some(&context),

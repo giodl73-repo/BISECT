@@ -7,14 +7,15 @@ license.workspace = true
 description = "RCOUNT package verification and audit transcripts"
 
 [dependencies]
-rcount-core = { path = "../rcount-core" }
-rcount-io = { path = "../rcount-io" }
+rcount-contract = { path = "../rcount-contract" }
 rcount-stats = { path = "../rcount-stats" }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
+rcount-core = { path = "../rcount-core" }
+rcount-io = { path = "../rcount-io" }
 tempfile.workspace = true
 
 [package.metadata.bick]
