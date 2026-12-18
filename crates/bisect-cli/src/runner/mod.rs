@@ -2234,6 +2234,7 @@ fn run_single_state(cfg: &StateConfig) -> Result<(), String> {
                 cfg.state_code, method, fallback, time_limit_secs, optimality_gap, max_tracts, num_districts));
                 let ilp_report_dir = intermediate_dir.join("ilp_solve_reports");
                 crate::bisection_runner::run_all_splits_ilp(
+                    &bisect_ilp::StandardIlpBackend,
                     &graph.adjacency,
                     &vwgt,
                     &edge_weights,
@@ -2527,7 +2528,7 @@ fn run_single_state(cfg: &StateConfig) -> Result<(), String> {
                             niter,
                             seed,
                             Some(&intermediate_dir),
-                            Some((*p, *ensemble_steps)),
+                            Some(bisect_ensemble::recom::portable_recom_search(*p, *ensemble_steps)),
                         )
                         .map_err(|e| format!("bisection-ensemble failed: {e}"))?
                     }
@@ -2569,6 +2570,7 @@ fn run_single_state(cfg: &StateConfig) -> Result<(), String> {
                             ),
                         );
                         let (result, b_seeds, b_idx) = run_short_burst(
+                            bisect_ensemble::short_burst::sample_recom_burst,
                             &graph.adjacency,
                             &vwgt,
                             &edge_weights,
@@ -2594,6 +2596,7 @@ fn run_single_state(cfg: &StateConfig) -> Result<(), String> {
                         status(cfg.position, &format!("{}: short-burst-forest p={:.2} {} bursts x {} steps into {} districts",
                            cfg.state_code, p, n_bursts, burst_length, num_districts));
                         run_short_burst_forest(
+                            bisect_ensemble::short_burst::sample_forest_burst,
                             &graph.adjacency,
                             &vwgt,
                             &edge_weights,
@@ -2616,6 +2619,7 @@ fn run_single_state(cfg: &StateConfig) -> Result<(), String> {
                         status(cfg.position, &format!("{}: short-burst-merge-split p={:.2} {} bursts x {} steps into {} districts",
                            cfg.state_code, p, n_bursts, burst_length, num_districts));
                         run_short_burst_merge_split(
+                            bisect_ensemble::short_burst::sample_merge_split_burst,
                             &graph.adjacency,
                             &vwgt,
                             &edge_weights,
@@ -2639,6 +2643,7 @@ fn run_single_state(cfg: &StateConfig) -> Result<(), String> {
                             ),
                         );
                         run_forest_recom(
+                            bisect_ensemble::forest_recom::ForestRecomChain::new,
                             &graph.adjacency,
                             &vwgt,
                             &edge_weights,
@@ -2686,6 +2691,7 @@ fn run_single_state(cfg: &StateConfig) -> Result<(), String> {
                         let fine_level = MultiscaleFineLevel::from_str(fine)
                             .map_err(|e| format!("multiscale: {e}"))?;
                         run_multiscale(
+                            bisect_ensemble::recom::multiscale_chain,
                             &graph.adjacency,
                             &vwgt,
                             &edge_weights,
@@ -2755,6 +2761,7 @@ fn run_single_state(cfg: &StateConfig) -> Result<(), String> {
                             p: *p,
                         };
                         let (plan, _adaptive_result) = run_multiscale_adaptive(
+                            bisect_ensemble::recom::multiscale_chain,
                             &graph.adjacency,
                             &vwgt,
                             &edge_weights,
@@ -2786,6 +2793,7 @@ fn run_single_state(cfg: &StateConfig) -> Result<(), String> {
                             ),
                         );
                         run_merge_split(
+                            bisect_ensemble::merge_split::MergeSplitChain::new,
                             &graph.adjacency,
                             &vwgt,
                             &edge_weights,
@@ -2815,6 +2823,7 @@ fn run_single_state(cfg: &StateConfig) -> Result<(), String> {
                     ),
                         );
                         run_parallel_tempering(
+                            bisect_ensemble::parallel_tempering::sample_parallel_tempering,
                             &graph.adjacency,
                             &vwgt,
                             &edge_weights,
@@ -2871,6 +2880,7 @@ fn run_single_state(cfg: &StateConfig) -> Result<(), String> {
                     ),
                         );
                         crate::bisection_runner::run_vra_recom(
+                            bisect_ensemble::vra_recom::VraRecomChain::new,
                             &graph.adjacency,
                             &vwgt,
                             &edge_weights,

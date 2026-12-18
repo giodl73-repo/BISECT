@@ -8,6 +8,7 @@ fn multiscale_missing_geoids_returns_err() {
     let (adj, pop) = small_grid(4, 4);
     let ew = HashMap::new();
     let result = run_multiscale(
+        bisect_ensemble::recom::multiscale_chain,
         &adj,
         &pop,
         &ew,
@@ -41,6 +42,7 @@ fn multiscale_option_a_missing_bg_returns_informative_error() {
     let ew = HashMap::new();
     let geoids = synthetic_geoids(16);
     let result = run_multiscale(
+        bisect_ensemble::recom::multiscale_chain,
         &adj,
         &pop,
         &ew,
@@ -74,6 +76,7 @@ fn multiscale_option_b_valid_plan() {
     let ew = HashMap::new();
     let geoids = synthetic_geoids(16);
     let result = run_multiscale(
+        bisect_ensemble::recom::multiscale_chain,
         &adj,
         &pop,
         &ew,
@@ -106,6 +109,7 @@ fn multiscale_option_b_unchanged() {
     let geoids = synthetic_geoids(16);
     let run = || {
         run_multiscale(
+            bisect_ensemble::recom::multiscale_chain,
             &adj,
             &pop,
             &ew,
@@ -136,6 +140,7 @@ fn multiscale_option_b_deterministic() {
     let geoids = synthetic_geoids(16);
     let run = || {
         run_multiscale(
+            bisect_ensemble::recom::multiscale_chain,
             &adj,
             &pop,
             &ew,
@@ -281,6 +286,7 @@ fn multiscale_option_a_bg_to_tract_synthetic() {
         .collect();
 
     let result = run_multiscale(
+        bisect_ensemble::recom::multiscale_chain,
         &tract_adj,
         &tract_pop,
         &ew,
@@ -356,6 +362,7 @@ fn multiscale_option_c_bg_to_county_synthetic() {
         .collect();
 
     let result = run_multiscale(
+        bisect_ensemble::recom::multiscale_chain,
         &tract_adj,
         &tract_pop,
         &ew,

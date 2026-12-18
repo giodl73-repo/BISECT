@@ -1,4 +1,5 @@
 use super::*;
+use bisect_ensemble_contract::RecomSearch;
 
 pub fn run_all_splits(
     adjacency: &[Vec<usize>],
@@ -25,7 +26,7 @@ pub fn run_all_splits(
 }
 
 /// Variant of `run_all_splits` that supports BisectionEnsemble search at each node.
-/// `bisection_ensemble` = `Some((p, ensemble_steps))` to use local ReCom instead of METIS.
+/// `bisection_ensemble` = `Some(search)` to use local ReCom instead of METIS.
 pub fn run_all_splits_with_search(
     adjacency: &[Vec<usize>],
     vertex_weights: &[i64],
@@ -35,7 +36,7 @@ pub fn run_all_splits_with_search(
     niter: u32,
     seed: Option<u64>,
     intermediate_dir: Option<&Path>,
-    bisection_ensemble: Option<(f64, usize)>, // (p, ensemble_steps)
+    bisection_ensemble: Option<RecomSearch>,
 ) -> Result<HashMap<usize, usize>, String> {
     run_all_splits_search(
         adjacency,
@@ -92,12 +93,12 @@ pub fn run_all_splits_tuned(adjacency:&[Vec<usize>],vertex_weights:&[i64],edge_w
 #[allow(clippy::too_many_arguments)]
 pub fn run_all_splits_ensemble_tuned(
     adjacency:&[Vec<usize>],population:&[i64],edges:&HashMap<(usize,usize),f64>,
-    k:usize,tolerance:f64,niter:u32,seed:u64,steps:usize,percentile:f64,objective:&str,trials:u32,
+    k:usize,tolerance:f64,niter:u32,seed:u64,search:RecomSearch,objective:&str,trials:u32,
 ) -> Result<HashMap<usize,usize>,String> {
-    if !["cut","volume"].contains(&objective) || !(1..=100).contains(&trials) || !percentile.is_finite() || !(0.0..=1.0).contains(&percentile) {
+    if !["cut","volume"].contains(&objective) || !(1..=100).contains(&trials) || !search.percentile.is_finite() || !(0.0..=1.0).contains(&search.percentile) {
         return Err("Invalid local ensemble refinement or percentile.".into());
     }
-    run_all_splits_search(adjacency,population,edges,k,tolerance,niter,Some(seed),None,Some((percentile,steps)),None,objective,trials)
+    run_all_splits_search(adjacency,population,edges,k,tolerance,niter,Some(seed),None,Some(search),None,objective,trials)
 }
 
 fn run_all_splits_search(
@@ -109,7 +110,7 @@ fn run_all_splits_search(
     niter: u32,
     seed: Option<u64>,
     intermediate_dir: Option<&Path>,
-    bisection_ensemble: Option<(f64, usize)>,
+    bisection_ensemble: Option<RecomSearch>,
     multi_seeds: Option<usize>,
     objective:&str, trials:u32,
 ) -> Result<HashMap<usize, usize>, String> {
@@ -192,8 +193,9 @@ fn run_all_splits_search(
                         return Err(format!("depth {} node '{}': multi search found no balanced contiguous cut in {} seeds ({} rejected).",depth,node.path,seeds,failures));
                     };
                     (left,right)
-                } else if let Some((p, ens_steps)) = bisection_ensemble {
+                } else if let Some(search) = bisection_ensemble {
                     split_subgraph_bisection_ensemble_tuned(
+                        search.sampler,
                         adjacency,
                         vertex_weights,
                         edge_weights,
@@ -202,8 +204,8 @@ fn run_all_splits_search(
                         niter,
                         seed,
                         tpwgts.clone(),
-                        ens_steps,
-                        p, objective, trials,
+                        search.steps,
+                        search.percentile, objective, trials,
                     )
                     .map_err(|e| format!("depth {} node '{}' (ensemble): {e}", depth, node.path))?
                 } else {
@@ -617,18 +619,18 @@ pub(crate) fn write_intermediate_round(
 
 pub(crate) fn write_ilp_solve_report(
     path: &Path,
-    formulation: bisect_ilp::IlpFormulation,
-    result: bisect_ilp::IlpResult,
-    model_artifact: Option<bisect_ilp::IlpModelArtifact>,
+    formulation: bisect_ilp_contract::IlpFormulation,
+    result: bisect_ilp_contract::IlpResult,
+    model_artifact: Option<bisect_ilp_contract::IlpModelArtifact>,
 ) -> Result<(), String> {
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(|e| format!("create ilp report dir: {e}"))?;
     }
     let tmp_path = path.with_extension("tmp.json");
     let json = if let Some(model_artifact) = model_artifact {
-        bisect_ilp::solve_report_json_with_model_artifact(formulation, result, model_artifact)
+        bisect_ilp_contract::solve_report_json_with_model_artifact(formulation, result, model_artifact)
     } else {
-        bisect_ilp::solve_report_json(formulation, result)
+        bisect_ilp_contract::solve_report_json(formulation, result)
     }
     .map_err(|e| format!("serialize ilp solve report: {e}"))?;
     std::fs::write(&tmp_path, json).map_err(|e| format!("write ilp solve report tmp: {e}"))?;
@@ -636,6 +638,7 @@ pub(crate) fn write_ilp_solve_report(
 }
 
 pub(crate) fn write_ilp_master_lp(
+    backend: &impl bisect_ilp_contract::IlpBackend,
     path: &Path,
     adjacency: &[Vec<usize>],
     pop: &[i64],
@@ -646,7 +649,7 @@ pub(crate) fn write_ilp_master_lp(
         std::fs::create_dir_all(parent).map_err(|e| format!("create ilp LP dir: {e}"))?;
     }
     let tmp_path = path.with_extension("tmp.lp");
-    let lp = bisect_ilp::master_lp_string(adjacency, pop, k, pop_tolerance)
+    let lp = backend.master_lp_string(adjacency, pop, k, pop_tolerance)
         .map_err(|e| format!("export ilp master LP: {e}"))?;
     std::fs::write(&tmp_path, lp).map_err(|e| format!("write ilp master LP tmp: {e}"))?;
     std::fs::rename(&tmp_path, path).map_err(|e| format!("publish ilp master LP: {e}"))
@@ -655,7 +658,7 @@ pub(crate) fn write_ilp_master_lp(
 pub(crate) fn ilp_model_artifact_for_report(
     report_path: &Path,
     model_path: &Path,
-) -> Result<bisect_ilp::IlpModelArtifact, String> {
+) -> Result<bisect_ilp_contract::IlpModelArtifact, String> {
     let parent = report_path
         .parent()
         .ok_or_else(|| format!("ilp report path has no parent: {}", report_path.display()))?;
@@ -668,7 +671,7 @@ pub(crate) fn ilp_model_artifact_for_report(
     let model_bytes = std::fs::read(model_path)
         .map_err(|e| format!("hash ilp model LP {}: {e}", model_path.display()))?;
     let sha256 = format!("{:x}", sha2::Sha256::digest(&model_bytes));
-    Ok(bisect_ilp::IlpModelArtifact {
+    Ok(bisect_ilp_contract::IlpModelArtifact {
         format: "cplex-lp".to_string(),
         path: rel_path,
         sha256,

@@ -4,21 +4,9 @@
 //! assignment and returns disconnected district witnesses that an iterative
 //! solve-separate-resolve loop can turn into connectivity cuts.
 
-use serde::{Deserialize, Serialize};
 use std::collections::{BTreeSet, VecDeque};
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct DistrictComponents {
-    pub district_id: usize,
-    pub components: Vec<Vec<usize>>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct ConnectivityCut {
-    pub district_id: usize,
-    pub component: Vec<usize>,
-    pub outside_neighbors: Vec<usize>,
-}
+pub use bisect_ilp_contract::{ConnectivityCut, DistrictComponents};
 
 pub fn separate_connectivity_cuts(
     adjacency: &[Vec<usize>],

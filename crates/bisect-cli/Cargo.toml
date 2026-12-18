@@ -14,6 +14,7 @@ name = "bisect"
 path = "src/main.rs"
 
 [dependencies]
+bisect-ensemble = { path = "../bisect-ensemble" }
 bisect-core      = { path = "../bisect-core" }
 bisect-column    = { path = "../bisect-column" }
 bisect-clustering = { path = "../bisect-clustering" }

@@ -84,3 +84,56 @@ pub use separation::{
     separate_round, SeparationRound, SeparationRoundStatus, SEPARATION_ROUND_SCHEMA_VERSION,
 };
 pub use solver::{solve, IlpSolver};
+
+/// The standard exact ILP backend used by the BISECT CLI.
+pub struct StandardIlpBackend;
+
+impl bisect_ilp_contract::IlpBackend for StandardIlpBackend {
+    fn build_formulation(
+        &self,
+        adjacency: &[Vec<usize>],
+        pop: &[i64],
+        k: usize,
+        pop_tolerance: f64,
+    ) -> IlpFormulation {
+        build_formulation(adjacency, pop, k, pop_tolerance)
+    }
+
+    fn solve(
+        &self,
+        formulation: &IlpFormulation,
+        adjacency: &[Vec<usize>],
+        pop: &[i64],
+        k: usize,
+        pop_tolerance: f64,
+        solver: IlpSolver,
+        optimality_gap: f64,
+    ) -> IlpResult {
+        solve(
+            formulation,
+            adjacency,
+            pop,
+            k,
+            pop_tolerance,
+            solver,
+            optimality_gap,
+        )
+    }
+
+    fn master_lp_string(
+        &self,
+        adjacency: &[Vec<usize>],
+        pop: &[i64],
+        k: usize,
+        pop_tolerance: f64,
+    ) -> Result<String, String> {
+        master_lp_string(adjacency, pop, k, pop_tolerance).map_err(|error| error.to_string())
+    }
+
+    fn verify_model_artifact_for_report(
+        &self,
+        path: &std::path::Path,
+    ) -> Result<VerifiedModelArtifact, String> {
+        verify_model_artifact_for_report(path).map_err(|error| error.to_string())
+    }
+}
