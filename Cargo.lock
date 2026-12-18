@@ -454,13 +454,9 @@ dependencies = [
  "rayon",
  "rgraph-core",
  "ropt-core",
- "rplan-audit",
- "rplan-core",
- "rplan-io",
  "serde",
  "serde_json",
  "sha2",
- "tempfile",
  "thiserror 2.0.18",
 ]
 
