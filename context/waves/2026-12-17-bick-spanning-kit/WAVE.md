@@ -9,3 +9,9 @@ The ensemble tests exposed checkout-dependent evidence hashes. Scoped
 Git attributes preserve the line endings the manifests already record.
 No evidence blobs changed. Locked offline kit, ensemble, and Pareto
 tests passed with 206 tests and five ignored.
+
+## SMC adoption
+
+SMC now calls the same portable sampler directly from the kit merged in #91. This replaces one normal implementation dependency with a kit dependency. Against 13a9a3e5, the resulting audit reports 107 normal edges, 12 disallowed edges, and a longest chain of five packages.
+
+The SMC test run passed 50 tests with three ignored. The default-feature runner check passed.

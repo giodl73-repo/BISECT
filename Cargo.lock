@@ -454,13 +454,9 @@ dependencies = [
  "rayon",
  "rgraph-core",
  "ropt-core",
- "rplan-audit",
- "rplan-core",
- "rplan-io",
  "serde",
  "serde_json",
  "sha2",
- "tempfile",
  "thiserror 2.0.18",
 ]
 
@@ -494,6 +490,7 @@ dependencies = [
  "bisect-core",
  "bisect-ensemble",
  "bisect-ilp",
+ "bisect-schedule",
  "bisect-smc",
  "clap",
  "metis",
@@ -517,7 +514,7 @@ version = "0.1.0"
 name = "bisect-smc"
 version = "0.1.0"
 dependencies = [
- "bisect-ensemble",
+ "bisect-spanning",
  "libm",
  "rand",
  "rand_chacha",

@@ -31,3 +31,6 @@ fontdb = "0.22"
 
 [dev-dependencies]
 approx = "0.5"
+
+[package.metadata.bick]
+role = "implementation"

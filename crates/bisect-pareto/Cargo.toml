@@ -6,12 +6,12 @@ authors.workspace = true
 license.workspace = true
 description = "Multi-objective Pareto redistricting via NSGA-II (U.7)"
 
+[package.metadata.bick]
+role = "implementation"
+
 [dependencies]
 bisect-spanning = { path = "../bisect-spanning" }
 rgraph-core = { path = "../rgraph-core" }
-rplan-audit = { path = "../rplan-audit" }
-rplan-core = { path = "../rplan-core" }
-rplan-io = { path = "../rplan-io" }
 ropt-core = { path = "../ropt-core" }
 rand.workspace = true
 sha2.workspace = true
@@ -19,6 +19,3 @@ rayon.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
-
-[dev-dependencies]
-tempfile.workspace = true

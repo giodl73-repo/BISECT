@@ -215,7 +215,7 @@ fn test_invariant_target_weights_sum_to_one_2way() {
     // AC-05: target partition weights must sum to 1.0 for 2-way split
     // (k_left/k + k_right/k = k/k = 1.0 by construction)
     for k in [2, 3, 4, 7, 8, 14, 52] {
-        let tree = bisect_core::BisectionTree::from_k(k);
+        let tree = bisect_schedule::BisectionTree::from_k(k);
         for node in &tree.nodes {
             let left_frac = node.k_left as f64 / node.k as f64;
             let right_frac = node.k_right as f64 / node.k as f64;

@@ -24,3 +24,6 @@ zip = "2"
 
 [dev-dependencies]
 tempfile.workspace = true
+
+[package.metadata.bick]
+role = "binary"

@@ -135,7 +135,7 @@ fn run_all_splits_search(
         let nodes_at_depth: Vec<_> = tree.nodes_at_depth(depth).into_iter().cloned().collect();
 
         // Extract each node's data before invoking METIS.
-        let nodes_with_tracts: Vec<(bisect_core::BisectionNode, HashSet<usize>)> = nodes_at_depth
+        let nodes_with_tracts: Vec<(bisect_schedule::BisectionNode, HashSet<usize>)> = nodes_at_depth
             .into_iter()
             .filter_map(|node| node_tracts.remove(&node.path).map(|tracts| (node, tracts)))
             .collect();
@@ -323,7 +323,7 @@ pub fn run_all_splits_compact(
 
     for depth in 0..tree.max_depth {
         let nodes_at_depth: Vec<_> = tree.nodes_at_depth(depth).into_iter().cloned().collect();
-        let nodes_with_tracts: Vec<(bisect_core::BisectionNode, HashSet<usize>)> = nodes_at_depth
+        let nodes_with_tracts: Vec<(bisect_schedule::BisectionNode, HashSet<usize>)> = nodes_at_depth
             .into_iter()
             .filter_map(|node| node_tracts.remove(&node.path).map(|t| (node, t)))
             .collect();
