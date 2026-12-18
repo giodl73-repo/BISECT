@@ -10,7 +10,7 @@ description = "bisect redistricting engine — recursive bisection runner extrac
 bisect-ensemble-contract = { path = "../bisect-ensemble-contract" }
 bisect-schedule  = { path = "../bisect-schedule" }
 bisect-adjacency = { path = "../bisect-adjacency" }
-bisect-ilp       = { path = "../bisect-ilp" }
+bisect-ilp-contract = { path = "../bisect-ilp-contract" }
 metis-core       = { workspace = true }
 rgraph-core      = { path = "../rgraph-core" }
 rmath-core       = { path = "../rmath-core" }
@@ -31,6 +31,7 @@ c-ffi-engine = ["dep:metis"]
 default = ["c-ffi-engine"]
 
 [dev-dependencies]
+bisect-ilp = { path = "../bisect-ilp" }
 bisect-ensemble = { path = "../bisect-ensemble" }
 bisect-core = { path = "../bisect-core" }
 tempfile = "3"

@@ -1,49 +1,15 @@
 //! Stable JSON output envelope for exact/ILP workflows.
 
-use crate::formulation::IlpFormulation;
-use crate::result::{IlpResult, SolverStatus};
-use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::io::Read;
 use std::path::{Component, Path, PathBuf};
 
-pub const ILP_SOLVE_REPORT_SCHEMA_VERSION: &str = "ilp-solve-report-v1";
+pub use bisect_ilp_contract::{
+    solve_report_json, solve_report_json_with_model_artifact, IlpModelArtifact, IlpSolveAuditSummary,
+    IlpSolveReport, ILP_SOLVE_REPORT_SCHEMA_VERSION,
+};
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct IlpSolveReport {
-    pub schema_version: String,
-    pub audit_summary: IlpSolveAuditSummary,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub model_artifact: Option<IlpModelArtifact>,
-    pub formulation: IlpFormulation,
-    pub result: IlpResult,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct IlpSolveAuditSummary {
-    pub outcome: String,
-    pub proof_status: String,
-    pub has_plan: bool,
-    pub has_model_artifact: bool,
-    pub has_branch_and_cut_certificate: bool,
-    pub fallback_required: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub exact_search_strategy: Option<String>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct IlpModelArtifact {
-    pub format: String,
-    pub path: String,
-    pub sha256: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct VerifiedModelArtifact {
-    pub format: String,
-    pub path: PathBuf,
-    pub sha256: String,
-}
+pub use bisect_ilp_contract::VerifiedModelArtifact;
 
 #[derive(Debug, thiserror::Error)]
 pub enum ModelArtifactVerificationError {
@@ -74,93 +40,6 @@ pub enum ModelArtifactVerificationError {
         expected: String,
         actual: String,
     },
-}
-
-impl IlpSolveReport {
-    pub fn new(formulation: IlpFormulation, result: IlpResult) -> Self {
-        let audit_summary = IlpSolveAuditSummary::from_result(&result, false);
-        Self {
-            schema_version: ILP_SOLVE_REPORT_SCHEMA_VERSION.to_string(),
-            audit_summary,
-            model_artifact: None,
-            formulation,
-            result,
-        }
-    }
-
-    pub fn with_model_artifact(
-        formulation: IlpFormulation,
-        result: IlpResult,
-        model_artifact: IlpModelArtifact,
-    ) -> Self {
-        let audit_summary = IlpSolveAuditSummary::from_result(&result, true);
-        Self {
-            schema_version: ILP_SOLVE_REPORT_SCHEMA_VERSION.to_string(),
-            audit_summary,
-            model_artifact: Some(model_artifact),
-            formulation,
-            result,
-        }
-    }
-
-    pub fn to_json_string(&self) -> Result<String, serde_json::Error> {
-        serde_json::to_string_pretty(self)
-    }
-}
-
-impl IlpSolveAuditSummary {
-    pub fn from_result(result: &IlpResult, has_model_artifact: bool) -> Self {
-        let has_plan = result.plan.is_some();
-        let has_branch_and_cut_certificate = result.branch_and_cut.is_some();
-        let exact_search_strategy = result
-            .branch_and_cut
-            .as_ref()
-            .and_then(|cert| cert.exact_search.as_ref())
-            .map(|stats| stats.search_strategy.clone());
-
-        let (outcome, proof_status) = match &result.status {
-            SolverStatus::Optimal if exact_search_strategy.is_some() => {
-                ("exact-plan", "proved-optimal")
-            }
-            SolverStatus::Optimal => ("solver-plan", "proved-optimal"),
-            SolverStatus::TimeoutWithSolution => ("incumbent-plan", "timed-out"),
-            SolverStatus::GapReached { .. } => ("incumbent-plan", "bounded-gap"),
-            SolverStatus::Infeasible => ("infeasible", "proved-infeasible"),
-            SolverStatus::FallbackMetis => ("fallback", "not-ilp-solved"),
-            SolverStatus::FormulationOnly => ("formulation-only", "not-solved"),
-            SolverStatus::SubprocessNotImplemented => ("not-implemented", "not-solved"),
-            SolverStatus::BranchAndCutNotImplemented => ("not-implemented", "not-solved"),
-        };
-
-        Self {
-            outcome: outcome.to_string(),
-            proof_status: proof_status.to_string(),
-            has_plan,
-            has_model_artifact,
-            has_branch_and_cut_certificate,
-            fallback_required: !has_plan
-                && !matches!(
-                    result.status,
-                    SolverStatus::Infeasible | SolverStatus::FallbackMetis
-                ),
-            exact_search_strategy,
-        }
-    }
-}
-
-pub fn solve_report_json(
-    formulation: IlpFormulation,
-    result: IlpResult,
-) -> Result<String, serde_json::Error> {
-    IlpSolveReport::new(formulation, result).to_json_string()
-}
-
-pub fn solve_report_json_with_model_artifact(
-    formulation: IlpFormulation,
-    result: IlpResult,
-    model_artifact: IlpModelArtifact,
-) -> Result<String, serde_json::Error> {
-    IlpSolveReport::with_model_artifact(formulation, result, model_artifact).to_json_string()
 }
 
 pub fn verify_model_artifact_for_report<P: AsRef<Path>>(
@@ -245,6 +124,7 @@ fn sha256_file(path: &Path) -> std::io::Result<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bisect_ilp_contract::{IlpFormulation, IlpResult};
     use crate::certificates::BranchAndCutMode;
     use crate::formulation::build_formulation;
     use crate::solver::{solve, IlpSolver};

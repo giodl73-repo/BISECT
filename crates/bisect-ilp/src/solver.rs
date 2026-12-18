@@ -15,22 +15,7 @@ use std::time::Instant;
 const EXACT_BRANCH_AND_BOUND_LIMIT: usize = 24;
 const UNASSIGNED_DISTRICT: usize = usize::MAX;
 
-/// Which solver backend to use.
-#[derive(Debug, Clone)]
-pub enum IlpSolver {
-    /// No solver — only generate the formulation summary. Always available.
-    FormulationOnly,
-    /// Call `glpsol` subprocess if in PATH.
-    Glpk { time_limit_secs: u64 },
-    /// Call `highs` subprocess if in PATH.
-    Highs { time_limit_secs: u64 },
-    /// U.16 branch-and-cut mode. Phase 1 records separation metadata only.
-    BranchAndCut {
-        mode: BranchAndCutMode,
-        incumbent_assignment: Option<Vec<usize>>,
-        solver_name: Option<String>,
-    },
-}
+pub use bisect_ilp_contract::IlpSolver;
 
 /// Solve (or summarise) an ILP redistricting instance.
 ///

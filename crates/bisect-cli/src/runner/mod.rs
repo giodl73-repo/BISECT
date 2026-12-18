@@ -2234,6 +2234,7 @@ fn run_single_state(cfg: &StateConfig) -> Result<(), String> {
                 cfg.state_code, method, fallback, time_limit_secs, optimality_gap, max_tracts, num_districts));
                 let ilp_report_dir = intermediate_dir.join("ilp_solve_reports");
                 crate::bisection_runner::run_all_splits_ilp(
+                    &bisect_ilp::StandardIlpBackend,
                     &graph.adjacency,
                     &vwgt,
                     &edge_weights,

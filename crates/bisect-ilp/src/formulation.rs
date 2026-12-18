@@ -22,35 +22,8 @@
 //!      flow conservation at non-root tracts
 //!      flow at root supplies (n_d - 1) units
 
-use serde::{Deserialize, Serialize};
 
-/// Counts and summary of an ILP formulation (Phase 1: no actual MPS text).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct IlpFormulation {
-    /// Number of tracts (nodes in the adjacency graph).
-    pub n_tracts: usize,
-    /// Number of districts to partition into.
-    pub k: usize,
-    /// Number of binary x variables: n_tracts * k.
-    pub n_binary_x: usize,
-    /// Number of binary z variables: |E| undirected edges (t < t').
-    pub n_binary_z: usize,
-    /// Number of continuous flow variables: 2*|E|*k (directed arcs per district).
-    pub n_flow_vars: usize,
-    /// Total constraint count: coverage + balance + cut-linearization + MTZ.
-    pub n_constraints: usize,
-    /// Number of undirected edges in the graph.
-    pub n_edges: usize,
-    /// Human-readable summary of the formulation structure.
-    pub formulation_summary: String,
-}
-
-impl IlpFormulation {
-    /// Total variable count: binary x + binary z + continuous flow.
-    pub fn n_variables(&self) -> usize {
-        self.n_binary_x + self.n_binary_z + self.n_flow_vars
-    }
-}
+pub use bisect_ilp_contract::IlpFormulation;
 
 /// Build the ILP formulation for minimum-edge-cut redistricting.
 ///
