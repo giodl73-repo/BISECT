@@ -1,4 +1,5 @@
 use super::*;
+use bisect_ensemble_contract::{PairedChain, PairedChainFactory, ParallelTemperingRequest, ParallelTemperingSampler, VraChain, VraChainFactory};
 
 // ── Merge-Split MCMC ─────────────────────────────────────────────────────────
 
@@ -19,7 +20,8 @@ use super::*;
 ///
 /// Returns `HashMap<usize, usize>` (tract → district, 1-based).
 /// If steps == 0 or no steps are accepted, returns the initial METIS plan.
-pub fn run_merge_split(
+pub fn run_merge_split<Chain: PairedChain<Step = bool>>(
+    make_chain: PairedChainFactory<Chain>,
     adjacency: &[Vec<usize>],
     vertex_weights: &[i64],
     edge_weights: &HashMap<(usize, usize), f64>,
@@ -30,7 +32,6 @@ pub fn run_merge_split(
     steps: usize,
     p: f64,
 ) -> Result<HashMap<usize, usize>, String> {
-    use bisect_ensemble::merge_split::MergeSplitChain;
     use rand_chacha::ChaCha12Rng;
     use rand::SeedableRng;
     use sha2::Digest;
@@ -70,7 +71,7 @@ pub fn run_merge_split(
 
     let pop: Vec<i64> = vertex_weights.to_vec();
 
-    let mut chain = MergeSplitChain::new(
+    let mut chain = make_chain(
         local_adj,
         pop,
         initial_assignment,
@@ -81,7 +82,7 @@ pub fn run_merge_split(
     // Include initial plan in the accepted list (step_idx 0).
     let initial_ec = count_edge_cuts(&initial, adjacency);
     let mut accepted: Vec<(usize, usize, Vec<u32>)> = Vec::new();
-    accepted.push((initial_ec, 0, chain.assignment.clone()));
+    accepted.push((initial_ec, 0, chain.assignment().to_vec()));
 
     for step_idx in 0..steps {
         // Derive two independent seeds per step.
@@ -111,21 +112,20 @@ pub fn run_merge_split(
         let mut rng_step = ChaCha12Rng::seed_from_u64(step_seed);
         let mut rng_rev = ChaCha12Rng::seed_from_u64(reverse_seed);
 
-        let rec = chain.step_portable(&mut rng_step, &mut rng_rev);
-        if rec.accepted {
+        if chain.advance(&mut rng_step, &mut rng_rev) {
             // Compute edge cut from the current chain assignment.
             let ec = {
                 let mut cut = 0usize;
                 for (v, nbrs) in adjacency.iter().enumerate() {
                     for &nb in nbrs {
-                        if nb > v && chain.assignment[v] != chain.assignment[nb] {
+                        if nb > v && chain.assignment()[v] != chain.assignment()[nb] {
                             cut += 1;
                         }
                     }
                 }
                 cut
             };
-            accepted.push((ec, step_idx + 1, chain.assignment.clone()));
+            accepted.push((ec, step_idx + 1, chain.assignment().to_vec()));
         }
     }
 
@@ -157,6 +157,7 @@ pub fn run_merge_split(
 ///
 /// Returns `HashMap<usize, usize>` (tract → 1-based district).
 pub fn run_parallel_tempering(
+    sampler: ParallelTemperingSampler,
     adjacency: &[Vec<usize>],
     vertex_weights: &[i64],
     edge_weights: &HashMap<(usize, usize), f64>,
@@ -170,11 +171,6 @@ pub fn run_parallel_tempering(
     steps: usize,
     p: f64,
 ) -> Result<HashMap<usize, usize>, String> {
-    use bisect_ensemble::parallel_tempering::{
-        replica_rngs_with, replica_seed, swap_seed, ParallelTemperingChain,
-    };
-    use rand_chacha::ChaCha12Rng;
-    use rand::SeedableRng;
 
     let n = adjacency.len();
 
@@ -211,37 +207,19 @@ pub fn run_parallel_tempering(
 
     let pop: Vec<i64> = vertex_weights.to_vec();
 
-    // 4. Construct the chain.
-    let mut chain = ParallelTemperingChain::new(
-        local_adj,
-        pop,
+    let chosen = sampler(ParallelTemperingRequest {
+        adjacency: local_adj,
+        population: pop,
         initial_assignment,
-        num_districts as u32,
+        districts: num_districts as u32,
         cold_tolerance,
         hot_tolerance,
-        n_replicas,
+        replicas: n_replicas,
         swap_interval,
-    );
-
-    // 5. Run `steps` steps.
-    for step in 1..=steps {
-        // Build per-replica (rng_fwd, rng_rev) pairs.
-        let mut rng_replicas: Vec<(ChaCha12Rng, ChaCha12Rng)> = (0..n_replicas)
-            .map(|i| {
-                let rseed = replica_seed(base_seed, i as u32, step as u64);
-                replica_rngs_with(rseed)
-            })
-            .collect();
-
-        // Swap RNG: pair index 0 covers all adjacent swaps for this step.
-        let sseed = swap_seed(base_seed, step as u64, 0u32);
-        let mut rng_swap = ChaCha12Rng::seed_from_u64(sseed);
-
-        chain.step_portable(&mut rng_replicas, &mut rng_swap);
-    }
-
-    // 6. Select plan from cold chain at percentile p.
-    let chosen = chain.select_plan(p);
+        seed: base_seed,
+        steps,
+        percentile: p,
+    });
 
     // 7. Convert Vec<u32> → HashMap<usize, usize>.
     let assignment: HashMap<usize, usize> = chosen
@@ -262,7 +240,8 @@ pub fn run_parallel_tempering(
 ///
 /// `minority_vap`: per-tract minority VAP fraction (0.0–1.0), aligned to `adjacency`.
 /// Returns the plan at percentile `p` of initial and accepted unweighted-cut records.
-pub fn run_vra_recom(
+pub fn run_vra_recom<Chain: VraChain>(
+    make_chain: VraChainFactory<Chain>,
     adjacency: &[Vec<usize>],
     vertex_weights: &[i64],
     edge_weights: &HashMap<(usize, usize), f64>,
@@ -274,7 +253,7 @@ pub fn run_vra_recom(
     vap_threshold: f64,
     minority_vap: &[f64],
 ) -> Result<HashMap<usize, usize>, String> {
-    run_vra_recom_detailed(adjacency, vertex_weights, edge_weights, num_districts, niter,
+    run_vra_recom_detailed(make_chain, adjacency, vertex_weights, edge_weights, num_districts, niter,
         base_seed, steps, p, vap_threshold, minority_vap).map(|(plan, _)| plan)
 }
 
@@ -302,7 +281,8 @@ impl VraRecomReport {
     }
 }
 
-pub fn run_vra_recom_detailed(
+pub fn run_vra_recom_detailed<Chain: VraChain>(
+    make_chain: VraChainFactory<Chain>,
     adjacency: &[Vec<usize>],
     vertex_weights: &[i64],
     edge_weights: &HashMap<(usize, usize), f64>,
@@ -314,7 +294,6 @@ pub fn run_vra_recom_detailed(
     vap_threshold: f64,
     minority_vap: &[f64],
 ) -> Result<(HashMap<usize, usize>, VraRecomReport), String> {
-    use bisect_ensemble::vra_recom::VraRecomChain;
     use rand_chacha::ChaCha12Rng;
     use rand::SeedableRng;
     use sha2::Digest;
@@ -359,7 +338,7 @@ pub fn run_vra_recom_detailed(
     let pop: Vec<i64> = vertex_weights.to_vec();
     let mvap: Vec<f64> = minority_vap.to_vec();
 
-    let mut chain = VraRecomChain::new(
+    let mut chain = make_chain(
         local_adj,
         pop,
         initial_assignment,
@@ -372,7 +351,7 @@ pub fn run_vra_recom_detailed(
     // Include initial plan in the accepted list.
     let initial_ec = count_edge_cuts(&initial, adjacency);
     let mut accepted: Vec<(usize, usize, Vec<u32>)> = Vec::new();
-    accepted.push((initial_ec, 0, chain.inner.assignment.clone()));
+    accepted.push((initial_ec, 0, chain.assignment().to_vec()));
 
     for step_idx in 0..steps {
         let forward_seed = {
@@ -401,10 +380,8 @@ pub fn run_vra_recom_detailed(
         let mut rng_forward = ChaCha12Rng::seed_from_u64(forward_seed);
         let mut rng_reverse = ChaCha12Rng::seed_from_u64(reverse_seed);
 
-        let rec = chain.step_portable(&mut rng_forward, &mut rng_reverse);
-        if rec.accepted {
-            let ec = rec.inner.cut_edges;
-            accepted.push((ec, step_idx + 1, chain.inner.assignment.clone()));
+        if let Some(ec) = chain.advance(&mut rng_forward, &mut rng_reverse) {
+            accepted.push((ec, step_idx + 1, chain.assignment().to_vec()));
         }
     }
 
@@ -424,10 +401,11 @@ pub fn run_vra_recom_detailed(
 
     let _ = edge_weights;
 
-    report.proposals = chain.steps_taken;
-    report.accepted_moves = chain.steps_accepted;
-    report.mh_rejections = chain.mh_rejections;
-    report.minority_rejections = chain.vra_rejections;
+    let counters = chain.counters();
+    report.proposals = counters.proposals;
+    report.accepted_moves = counters.accepted_moves;
+    report.mh_rejections = counters.mh_rejections;
+    report.minority_rejections = counters.minority_rejections;
     report.retained_records = accepted_count;
     report.selected_rank = rank;
     Ok((assignment, report))

@@ -119,7 +119,7 @@ fn run() -> Result<i32> {
 }
 
 fn run_verify(args: VerifyArgs) -> Result<i32> {
-    let transcript = verify_audit_package(&rcount_io::PackageDirectory(&args.package_dir));
+    let transcript = verify_audit_package(&rcount_io::PackageDirectory(&args.package_dir), &rcount_core::StandardLedgerValidator);
     if args.write_transcript {
         write_verification_transcript(&args.package_dir, &transcript).with_context(|| {
             format!(
@@ -185,6 +185,7 @@ fn run_aggregate_districts(args: AggregateDistrictsArgs) -> Result<i32> {
         None
     };
     let transcript = aggregate_package_districts(
+        &rcount_core::StandardLedgerValidator,
         &package,
         &plan.plan,
         context.as_ref(),

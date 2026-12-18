@@ -3,7 +3,7 @@ use rcount_io::default_summary_basic_docs_dir;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let dir = default_summary_basic_docs_dir();
-    let transcript = verify_audit_package(&rcount_io::PackageDirectory(&dir));
+    let transcript = verify_audit_package(&rcount_io::PackageDirectory(&dir), &rcount_core::StandardLedgerValidator);
     write_verification_transcript(&dir, &transcript)?;
     println!(
         "wrote {} with status {:?}",

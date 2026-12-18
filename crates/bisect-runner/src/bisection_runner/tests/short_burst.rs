@@ -8,7 +8,7 @@ fn short_burst_zero_bursts_returns_initial() {
     let adj = grid8_adj();
     let pop = grid8_pop();
     let ew = HashMap::new();
-    let (asgn, seeds, idx) = run_short_burst(&adj, &pop, &ew, 2, 0.05, 10, 42, 20, 0, 0.0)
+    let (asgn, seeds, idx) = run_short_burst(bisect_ensemble::short_burst::sample_recom_burst, &adj, &pop, &ew, 2, 0.05, 10, 42, 20, 0, 0.0)
         .expect("short_burst n_bursts=0 should succeed");
     assert_eq!(asgn.len(), 8, "must assign all 8 tracts");
     let districts: std::collections::HashSet<usize> = asgn.values().copied().collect();
@@ -23,7 +23,7 @@ fn short_burst_p0_returns_min_ec_endpoint() {
     let adj = grid8_adj();
     let pop = grid8_pop();
     let ew = HashMap::new();
-    let (asgn, seeds, _idx) = run_short_burst(&adj, &pop, &ew, 2, 0.05, 10, 99, 5, 10, 0.0)
+    let (asgn, seeds, _idx) = run_short_burst(bisect_ensemble::short_burst::sample_recom_burst, &adj, &pop, &ew, 2, 0.05, 10, 99, 5, 10, 0.0)
         .expect("p=0.0 short burst must succeed");
     assert_eq!(asgn.len(), 8);
     assert_eq!(seeds.len(), 10, "must have exactly n_bursts=10 seeds");
@@ -39,9 +39,9 @@ fn short_burst_p1_returns_max_ec_endpoint() {
     let pop = grid8_pop();
     let ew = HashMap::new();
     let (asgn_min, _, _) =
-        run_short_burst(&adj, &pop, &ew, 2, 0.05, 10, 77, 5, 10, 0.0).expect("p=0.0");
+        run_short_burst(bisect_ensemble::short_burst::sample_recom_burst, &adj, &pop, &ew, 2, 0.05, 10, 77, 5, 10, 0.0).expect("p=0.0");
     let (asgn_max, _, _) =
-        run_short_burst(&adj, &pop, &ew, 2, 0.05, 10, 77, 5, 10, 1.0).expect("p=1.0");
+        run_short_burst(bisect_ensemble::short_burst::sample_recom_burst, &adj, &pop, &ew, 2, 0.05, 10, 77, 5, 10, 1.0).expect("p=1.0");
     // Both are valid plans.
     assert_eq!(asgn_min.len(), 8);
     assert_eq!(asgn_max.len(), 8);
@@ -58,9 +58,9 @@ fn short_burst_deterministic() {
     let pop = grid8_pop();
     let ew = HashMap::new();
     let (a1, s1, i1) =
-        run_short_burst(&adj, &pop, &ew, 2, 0.05, 10, 42, 10, 5, 0.3).expect("run 1");
+        run_short_burst(bisect_ensemble::short_burst::sample_recom_burst, &adj, &pop, &ew, 2, 0.05, 10, 42, 10, 5, 0.3).expect("run 1");
     let (a2, s2, i2) =
-        run_short_burst(&adj, &pop, &ew, 2, 0.05, 10, 42, 10, 5, 0.3).expect("run 2");
+        run_short_burst(bisect_ensemble::short_burst::sample_recom_burst, &adj, &pop, &ew, 2, 0.05, 10, 42, 10, 5, 0.3).expect("run 2");
     assert_eq!(a1, a2, "same seed must give same assignment");
     assert_eq!(s1, s2, "same seed must give same burst seeds");
     assert_eq!(i1, i2, "same seed must give same selected burst index");
@@ -72,7 +72,7 @@ fn short_burst_n1_burst_len1() {
     let adj = grid8_adj();
     let pop = grid8_pop();
     let ew = HashMap::new();
-    let (asgn, seeds, idx) = run_short_burst(&adj, &pop, &ew, 2, 0.05, 10, 7, 1, 1, 0.0)
+    let (asgn, seeds, idx) = run_short_burst(bisect_ensemble::short_burst::sample_recom_burst, &adj, &pop, &ew, 2, 0.05, 10, 7, 1, 1, 0.0)
         .expect("n_bursts=1, burst_length=1");
     assert_eq!(asgn.len(), 8);
     assert_eq!(seeds.len(), 1);
@@ -90,9 +90,9 @@ fn short_burst_chain_restarts_from_endpoint() {
     let ew = HashMap::new();
     // burst_length=0: chain steps 0 times, endpoint == input == initial plan for all bursts.
     let (asgn_p0, seeds_p0, idx_p0) =
-        run_short_burst(&adj, &pop, &ew, 2, 0.05, 10, 13, 0, 5, 0.0).expect("burst_length=0 p=0.0");
+        run_short_burst(bisect_ensemble::short_burst::sample_recom_burst, &adj, &pop, &ew, 2, 0.05, 10, 13, 0, 5, 0.0).expect("burst_length=0 p=0.0");
     let (asgn_p1, seeds_p1, idx_p1) =
-        run_short_burst(&adj, &pop, &ew, 2, 0.05, 10, 13, 0, 5, 1.0).expect("burst_length=0 p=1.0");
+        run_short_burst(bisect_ensemble::short_burst::sample_recom_burst, &adj, &pop, &ew, 2, 0.05, 10, 13, 0, 5, 1.0).expect("burst_length=0 p=1.0");
     // All endpoints are the same plan, so both p=0.0 and p=1.0 select the same assignment.
     assert_eq!(
         asgn_p0, asgn_p1,
@@ -111,7 +111,7 @@ fn short_burst_produces_valid_k2_partition() {
     let pop = vec![1000i64; 4];
     let ew = HashMap::new();
     let (asgn, _, _) =
-        run_short_burst(&adj, &pop, &ew, 2, 0.05, 10, 55, 10, 10, 0.5).expect("L1 k=2 partition");
+        run_short_burst(bisect_ensemble::short_burst::sample_recom_burst, &adj, &pop, &ew, 2, 0.05, 10, 55, 10, 10, 0.5).expect("L1 k=2 partition");
     assert_eq!(asgn.len(), 4, "all 4 tracts assigned");
     let districts: std::collections::HashSet<usize> = asgn.values().copied().collect();
     assert_eq!(districts.len(), 2, "exactly 2 districts");
@@ -126,7 +126,7 @@ fn short_burst_all_districts_populated() {
     let adj = grid8_adj();
     let pop = grid8_pop();
     let ew = HashMap::new();
-    let (asgn, _, _) = run_short_burst(&adj, &pop, &ew, 2, 0.05, 10, 100, 20, 20, 0.5)
+    let (asgn, _, _) = run_short_burst(bisect_ensemble::short_burst::sample_recom_burst, &adj, &pop, &ew, 2, 0.05, 10, 100, 20, 20, 0.5)
         .expect("all districts populated");
     let mut dist_pops: std::collections::HashMap<usize, i64> = std::collections::HashMap::new();
     for (&tract, &d) in &asgn {
@@ -154,7 +154,7 @@ fn short_burst_nc_outperforms_multi_seed() {
 fn short_burst_forest_produces_valid_k2_partition() {
     let (adj, pop) = small_grid(4, 4);
     let ew = HashMap::new();
-    let asgn = run_short_burst_forest(&adj, &pop, &ew, 2, 0.05, 10, 42, 5, 10, 0.0)
+    let asgn = run_short_burst_forest(bisect_ensemble::short_burst::sample_forest_burst, &adj, &pop, &ew, 2, 0.05, 10, 42, 5, 10, 0.0)
         .expect("short_burst_forest k=2 must succeed");
     assert_eq!(asgn.len(), 16, "all 16 tracts must be assigned");
     let districts: std::collections::HashSet<usize> = asgn.values().copied().collect();
@@ -169,9 +169,9 @@ fn short_burst_forest_produces_valid_k2_partition() {
 fn short_burst_forest_p0_le_p1_ec() {
     let (adj, pop) = small_grid(4, 4);
     let ew = HashMap::new();
-    let asgn_p0 = run_short_burst_forest(&adj, &pop, &ew, 2, 0.10, 10, 77, 5, 20, 0.0)
+    let asgn_p0 = run_short_burst_forest(bisect_ensemble::short_burst::sample_forest_burst, &adj, &pop, &ew, 2, 0.10, 10, 77, 5, 20, 0.0)
         .expect("short_burst_forest p=0.0 must succeed");
-    let asgn_p1 = run_short_burst_forest(&adj, &pop, &ew, 2, 0.10, 10, 77, 5, 20, 1.0)
+    let asgn_p1 = run_short_burst_forest(bisect_ensemble::short_burst::sample_forest_burst, &adj, &pop, &ew, 2, 0.10, 10, 77, 5, 20, 1.0)
         .expect("short_burst_forest p=1.0 must succeed");
     let ec_p0 = count_edge_cuts(&asgn_p0, &adj);
     let ec_p1 = count_edge_cuts(&asgn_p1, &adj);
@@ -186,9 +186,9 @@ fn short_burst_forest_p0_le_p1_ec() {
 fn short_burst_forest_deterministic() {
     let (adj, pop) = small_grid(4, 4);
     let ew = HashMap::new();
-    let asgn1 = run_short_burst_forest(&adj, &pop, &ew, 2, 0.05, 10, 42, 5, 10, 0.5)
+    let asgn1 = run_short_burst_forest(bisect_ensemble::short_burst::sample_forest_burst, &adj, &pop, &ew, 2, 0.05, 10, 42, 5, 10, 0.5)
         .expect("first run must succeed");
-    let asgn2 = run_short_burst_forest(&adj, &pop, &ew, 2, 0.05, 10, 42, 5, 10, 0.5)
+    let asgn2 = run_short_burst_forest(bisect_ensemble::short_burst::sample_forest_burst, &adj, &pop, &ew, 2, 0.05, 10, 42, 5, 10, 0.5)
         .expect("second run must succeed");
     assert_eq!(asgn1, asgn2, "same seed must produce identical assignment");
 }
@@ -198,7 +198,7 @@ fn short_burst_forest_deterministic() {
 fn short_burst_forest_zero_bursts_returns_initial() {
     let (adj, pop) = small_grid(4, 4);
     let ew = HashMap::new();
-    let asgn = run_short_burst_forest(&adj, &pop, &ew, 2, 0.05, 10, 42, 5, 0, 0.0)
+    let asgn = run_short_burst_forest(bisect_ensemble::short_burst::sample_forest_burst, &adj, &pop, &ew, 2, 0.05, 10, 42, 5, 0, 0.0)
         .expect("n_bursts=0 must succeed");
     assert_eq!(asgn.len(), 16, "must assign all 16 tracts");
     let districts: std::collections::HashSet<usize> = asgn.values().copied().collect();
@@ -210,7 +210,7 @@ fn short_burst_forest_zero_bursts_returns_initial() {
 fn short_burst_forest_n1_burst_len1() {
     let (adj, pop) = small_grid(4, 4);
     let ew = HashMap::new();
-    let asgn = run_short_burst_forest(&adj, &pop, &ew, 2, 0.05, 10, 7, 1, 1, 0.0)
+    let asgn = run_short_burst_forest(bisect_ensemble::short_burst::sample_forest_burst, &adj, &pop, &ew, 2, 0.05, 10, 7, 1, 1, 0.0)
         .expect("n_bursts=1, burst_length=1 must succeed");
     assert_eq!(asgn.len(), 16, "all tracts must be assigned");
     let districts: std::collections::HashSet<usize> = asgn.values().copied().collect();
@@ -300,7 +300,7 @@ fn short_burst_chain_seeds_differ_from_standard() {
 fn short_burst_merge_split_produces_valid_k2_partition() {
     let (adj, pop) = small_grid(4, 4);
     let ew = HashMap::new();
-    let asgn = run_short_burst_merge_split(&adj, &pop, &ew, 2, 0.05, 10, 42, 5, 10, 0.0)
+    let asgn = run_short_burst_merge_split(bisect_ensemble::short_burst::sample_merge_split_burst, &adj, &pop, &ew, 2, 0.05, 10, 42, 5, 10, 0.0)
         .expect("short_burst_merge_split k=2 must succeed");
     assert_eq!(asgn.len(), 16, "all 16 tracts must be assigned");
     let districts: std::collections::HashSet<usize> = asgn.values().copied().collect();
@@ -315,9 +315,9 @@ fn short_burst_merge_split_produces_valid_k2_partition() {
 fn short_burst_merge_split_deterministic() {
     let (adj, pop) = small_grid(4, 4);
     let ew = HashMap::new();
-    let asgn1 = run_short_burst_merge_split(&adj, &pop, &ew, 2, 0.05, 10, 42, 5, 10, 0.5)
+    let asgn1 = run_short_burst_merge_split(bisect_ensemble::short_burst::sample_merge_split_burst, &adj, &pop, &ew, 2, 0.05, 10, 42, 5, 10, 0.5)
         .expect("first run must succeed");
-    let asgn2 = run_short_burst_merge_split(&adj, &pop, &ew, 2, 0.05, 10, 42, 5, 10, 0.5)
+    let asgn2 = run_short_burst_merge_split(bisect_ensemble::short_burst::sample_merge_split_burst, &adj, &pop, &ew, 2, 0.05, 10, 42, 5, 10, 0.5)
         .expect("second run must succeed");
     assert_eq!(asgn1, asgn2, "same seed must produce identical assignment");
 }
@@ -327,7 +327,7 @@ fn short_burst_merge_split_deterministic() {
 fn short_burst_merge_split_n1_burst_len1() {
     let (adj, pop) = small_grid(4, 4);
     let ew = HashMap::new();
-    let asgn = run_short_burst_merge_split(&adj, &pop, &ew, 2, 0.05, 10, 7, 1, 1, 0.0)
+    let asgn = run_short_burst_merge_split(bisect_ensemble::short_burst::sample_merge_split_burst, &adj, &pop, &ew, 2, 0.05, 10, 7, 1, 1, 0.0)
         .expect("n_bursts=1, burst_length=1 must succeed");
     assert_eq!(asgn.len(), 16, "all tracts must be assigned");
     let districts: std::collections::HashSet<usize> = asgn.values().copied().collect();

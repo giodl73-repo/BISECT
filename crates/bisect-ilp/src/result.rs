@@ -3,61 +3,15 @@
 //! `IlpResult` carries the outcome of a solve attempt, including the
 //! assignment plan (if solved), solver status, and audit metadata.
 
-use crate::certificates::BranchAndCutCertificate;
-use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
 
-/// Status of the ILP solve attempt.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case", tag = "status")]
-pub enum SolverStatus {
-    /// Provably optimal solution found. No valid plan has lower edge cuts.
-    Optimal,
-    /// Solve timed out but a feasible incumbent was found.
-    /// `achieved_gap` in `IlpResult` records the remaining bound gap.
-    TimeoutWithSolution,
-    /// Solution is within the requested optimality gap (not proven exactly optimal).
-    GapReached { achieved_gap: f64 },
-    /// No valid plan exists under the given population balance constraints.
-    Infeasible,
-    /// Subgraph exceeded `max_tracts`; METIS was used instead.
-    FallbackMetis,
-    /// Phase 1 only: formulation generated and summarised, not solved.
-    FormulationOnly,
-    /// Subprocess solver not yet implemented (Phase 1 stub for GLPK/HiGHS).
-    SubprocessNotImplemented,
-    /// U.16 branch-and-cut mode selected, but no external solve loop has run yet.
-    BranchAndCutNotImplemented,
-}
-
-/// Result of an ILP redistricting solve.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct IlpResult {
-    /// Solver status.
-    pub status: SolverStatus,
-    /// Tract-to-district assignment (0-indexed). `None` if no solution was found.
-    pub plan: Option<HashMap<usize, usize>>,
-    /// Edge-cut count of the optimal/incumbent solution. `None` if not solved.
-    pub optimal_ec: Option<usize>,
-    /// Wall-clock solve time in seconds (0.0 if not attempted).
-    pub solve_time_secs: f64,
-    /// Total variable count from the formulation.
-    pub n_variables: usize,
-    /// Total constraint count from the formulation.
-    pub n_constraints: usize,
-    /// Identifier of the solver used (e.g. "glpk", "highs", "formulation_only").
-    pub solver_used: String,
-    /// Solver version string (empty if not available).
-    pub solver_version: String,
-    /// Optional U.16 branch-and-cut separation/certificate metadata.
-    pub branch_and_cut: Option<BranchAndCutCertificate>,
-}
+pub use bisect_ilp_contract::{IlpResult, SolverStatus};
 
 // ── L0 inline unit tests ──────────────────────────────────────────────────────
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::HashMap;
 
     fn make_result(status: SolverStatus, plan: Option<HashMap<usize, usize>>) -> IlpResult {
         IlpResult {

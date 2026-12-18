@@ -1068,7 +1068,7 @@ fn run() {
 
         // ── BISECT ilp-audit: verify ILP model artifact hashes ───────────────
         Commands::IlpAudit(args) => {
-            run_ilp_audit(&args).unwrap_or_else(|e| {
+            run_ilp_audit(&bisect_ilp::StandardIlpBackend, &args).unwrap_or_else(|e| {
                 eprintln!("FAIL: {e}");
                 std::process::exit(1);
             });

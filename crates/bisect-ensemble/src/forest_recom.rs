@@ -295,6 +295,19 @@ pub fn count_balanced_cuts(
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
+impl bisect_ensemble_contract::PairedChain for ForestRecomChain {
+    type Step = Option<usize>;
+
+    fn assignment(&self) -> &[u32] {
+        &self.assignment
+    }
+
+    fn advance<R: rand::Rng>(&mut self, forward: &mut R, reverse: &mut R) -> Self::Step {
+        let record = self.step_portable(forward, reverse);
+        record.accepted.then_some(record.cut_edges)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -1,4 +1,5 @@
 use super::*;
+use bisect_ilp_contract::{BranchAndCutMode, IlpBackend, IlpSolver};
 
 // ── ILP Exact Redistricting (U.6) ────────────────────────────────────────────
 
@@ -11,6 +12,7 @@ use super::*;
 /// When `tract_indices.len() > max_tracts`, skips the ILP entirely and falls
 /// back to METIS directly (size guard).
 pub fn split_subgraph_ilp(
+    backend: &impl IlpBackend,
     adjacency: &[Vec<usize>],
     vertex_weights: &[i64],
     tract_indices: &HashSet<usize>,
@@ -71,21 +73,21 @@ pub fn split_subgraph_ilp(
     let local_pop: Vec<i64> = sorted.iter().map(|&g| vertex_weights[g].max(1)).collect();
 
     // Phase 1: build formulation and solve (current methods return plan: None).
-    let formulation = bisect_ilp::build_formulation(&local_adj, &local_pop, 2, balance_tolerance);
+    let formulation = backend.build_formulation(&local_adj, &local_pop, 2, balance_tolerance);
     let solver = match method {
-        crate::args::IlpMethod::FormulationOnly => bisect_ilp::IlpSolver::FormulationOnly,
-        crate::args::IlpMethod::BranchAndCut => bisect_ilp::IlpSolver::BranchAndCut {
-            mode: bisect_ilp::BranchAndCutMode::LazyCallback,
+        crate::args::IlpMethod::FormulationOnly => IlpSolver::FormulationOnly,
+        crate::args::IlpMethod::BranchAndCut => IlpSolver::BranchAndCut {
+            mode: BranchAndCutMode::LazyCallback,
             incumbent_assignment: None,
             solver_name: None,
         },
-        crate::args::IlpMethod::IterativeSeparation => bisect_ilp::IlpSolver::BranchAndCut {
-            mode: bisect_ilp::BranchAndCutMode::IterativeSeparation,
+        crate::args::IlpMethod::IterativeSeparation => IlpSolver::BranchAndCut {
+            mode: BranchAndCutMode::IterativeSeparation,
             incumbent_assignment: None,
             solver_name: None,
         },
     };
-    let result = bisect_ilp::solve(
+    let result = backend.solve(
         &formulation,
         &local_adj,
         &local_pop,
@@ -97,7 +99,14 @@ pub fn split_subgraph_ilp(
 
     if let Some(path) = solve_report_path {
         let lp_path = path.with_extension("lp");
-        write_ilp_master_lp(&lp_path, &local_adj, &local_pop, 2, balance_tolerance)?;
+        write_ilp_master_lp(
+            backend,
+            &lp_path,
+            &local_adj,
+            &local_pop,
+            2,
+            balance_tolerance,
+        )?;
         let model_artifact = ilp_model_artifact_for_report(path, &lp_path)?;
         write_ilp_solve_report(
             path,
@@ -105,7 +114,8 @@ pub fn split_subgraph_ilp(
             result.clone(),
             Some(model_artifact),
         )?;
-        bisect_ilp::verify_model_artifact_for_report(path)
+        backend
+            .verify_model_artifact_for_report(path)
             .map_err(|e| format!("verify ilp model artifact: {e}"))?;
     }
 
@@ -162,6 +172,7 @@ pub fn split_subgraph_ilp(
 /// calls `split_subgraph_ilp` at each bisection node.
 /// Phase 1: ILP is FormulationOnly so each node falls back to METIS.
 pub fn run_all_splits_ilp(
+    backend: &impl IlpBackend,
     adjacency: &[Vec<usize>],
     vertex_weights: &[i64],
     _edge_weights: &HashMap<(usize, usize), f64>,
@@ -187,10 +198,11 @@ pub fn run_all_splits_ilp(
     for depth in 0..tree.max_depth {
         let nodes_at_depth: Vec<_> = tree.nodes_at_depth(depth).into_iter().cloned().collect();
 
-        let nodes_with_tracts: Vec<(bisect_schedule::BisectionNode, HashSet<usize>)> = nodes_at_depth
-            .into_iter()
-            .filter_map(|node| node_tracts.remove(&node.path).map(|tracts| (node, tracts)))
-            .collect();
+        let nodes_with_tracts: Vec<(bisect_schedule::BisectionNode, HashSet<usize>)> =
+            nodes_at_depth
+                .into_iter()
+                .filter_map(|node| node_tracts.remove(&node.path).map(|tracts| (node, tracts)))
+                .collect();
 
         let split_results: Vec<(String, HashSet<usize>, HashSet<usize>)> = nodes_with_tracts
             .into_par_iter()
@@ -206,6 +218,7 @@ pub fn run_all_splits_ilp(
                         .join(format!("node_{node_name}.json"))
                 });
                 let (left, right) = split_subgraph_ilp(
+                    backend,
                     adjacency,
                     vertex_weights,
                     &tracts,
@@ -247,7 +260,11 @@ pub fn run_all_splits_ilp(
         ));
     }
     if let Some(dir) = solve_report_dir {
-        crate::ilp_audit::write_ilp_audit_summary_for_dir(dir, &dir.join("audit-summary.json"))?;
+        crate::ilp_audit::write_ilp_audit_summary_for_dir(
+            backend,
+            dir,
+            &dir.join("audit-summary.json"),
+        )?;
     }
     Ok(assignments)
 }

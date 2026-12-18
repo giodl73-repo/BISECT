@@ -18,6 +18,42 @@ use rand::seq::SliceRandom;
 use rand::Rng;
 use std::collections::{HashMap, HashSet};
 
+/// Select a plan using the portable local ReCom search.
+pub fn sample_recom_percentile(
+    request: bisect_ensemble_contract::RecomPercentileRequest,
+) -> Vec<u32> {
+    use rand::SeedableRng;
+    use rand_chacha::ChaCha12Rng;
+
+    let mut rng = ChaCha12Rng::seed_from_u64(request.seed);
+    let mut chain = match request.target_populations {
+        Some(targets) => RecomChain::new_with_target_pops(
+            request.adjacency,
+            request.population,
+            request.initial_assignment,
+            targets.to_vec(),
+            request.tolerance,
+        ),
+        None => RecomChain::new(
+            request.adjacency,
+            request.population,
+            request.initial_assignment,
+            2,
+            request.tolerance,
+        ),
+    };
+    chain.sample_portable_percentile(&mut rng, request.steps, request.percentile)
+}
+
+/// Configure the Ensemble implementation for recursive local ReCom.
+pub fn portable_recom_search(percentile: f64, steps: usize) -> bisect_ensemble_contract::RecomSearch {
+    bisect_ensemble_contract::RecomSearch {
+        percentile,
+        steps,
+        sampler: sample_recom_percentile,
+    }
+}
+
 /// Maximum number of spanning tree resamples before pair reselection.
 const MAX_TREE_RESAMPLES: usize = 10;
 
@@ -143,6 +179,41 @@ impl RecomChain {
     /// Uses fixed-width random draws with the Wilson tree sampler.
     pub fn step_portable<R: Rng>(&mut self, rng: &mut R) -> StepRecord {
         self.step_impl(rng, true)
+    }
+
+    /// Select a portable ReCom sample by edge-cut percentile, including the initial plan.
+    pub fn sample_portable_percentile<R: Rng>(
+        &mut self,
+        rng: &mut R,
+        steps: usize,
+        percentile: f64,
+    ) -> Vec<u32> {
+        let initial_cut = self
+            .adj
+            .iter()
+            .enumerate()
+            .map(|(vertex, neighbors)| {
+                neighbors
+                    .iter()
+                    .map(|&neighbor| neighbor as usize)
+                    .filter(|&neighbor| {
+                        neighbor > vertex && self.assignment[neighbor] != self.assignment[vertex]
+                    })
+                    .count()
+            })
+            .sum();
+        let mut accepted = vec![(initial_cut, self.assignment.clone())];
+        for _ in 0..steps {
+            let record = self.step_portable(rng);
+            if record.accepted {
+                accepted.push((record.cut_edges, self.assignment.clone()));
+            }
+        }
+
+        accepted.sort_by_key(|(cut, _)| *cut);
+        let rank = ((percentile * accepted.len() as f64).floor() as usize).min(accepted.len() - 1);
+        let (_, assignment) = accepted.swap_remove(rank);
+        assignment
     }
 
     fn step_impl<R: Rng>(&mut self, rng: &mut R, portable: bool) -> StepRecord {
@@ -343,6 +414,35 @@ impl RecomChain {
 }
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
+
+/// Construct the standard ReCom chain for the multiscale runner.
+pub fn multiscale_chain(
+    adjacency: Vec<Vec<u32>>,
+    population: Vec<i64>,
+    assignment: Vec<u32>,
+    districts: u32,
+    tolerance: f64,
+) -> RecomChain {
+    RecomChain::new(adjacency, population, assignment, districts, tolerance)
+}
+
+impl bisect_ensemble_contract::MultiscaleChain for RecomChain {
+    fn assignment(&self) -> &[u32] {
+        &self.assignment
+    }
+
+    fn set_assignment(&mut self, assignment: Vec<u32>) {
+        self.assignment = assignment;
+    }
+
+    fn advance(&mut self, rng: &mut impl rand::Rng, portable: bool) {
+        if portable {
+            self.step_portable(rng);
+        } else {
+            self.step(rng);
+        }
+    }
+}
 
 #[cfg(test)]
 mod tests {

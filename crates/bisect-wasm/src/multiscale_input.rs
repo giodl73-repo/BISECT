@@ -156,14 +156,14 @@ pub fn execute(input: MultiscaleRequest) -> Result<Value, String> {
     let fine_level = if bg.is_some() { MultiscaleFineLevel::BlockGroup } else { MultiscaleFineLevel::Tract };
     let tolerance = o.balance_tolerance / 100.;
     let (plan, diagnostics) = if let Some(a) = &input.adaptive {
-        let (plan, result) = run_multiscale_adaptive_portable(&g.adjacency, &g.population, &edges, o.districts, o.iterations, o.seed,
+        let (plan, result) = run_multiscale_adaptive_portable(bisect_ensemble::recom::multiscale_chain, &g.adjacency, &g.population, &edges, o.districts, o.iterations, o.seed,
             AdaptiveConfig { total_steps: input.total_steps, target_accept: a.target_accept, initial_alpha: input.alpha,
                 adapt_interval: a.adapt_interval, gamma_0: a.gamma_0, pop_tolerance: tolerance, coarse_tol_factor: a.coarse_tol_factor, p: input.percentile },
             Some(&geoids), fine_level, &input.coarse_level, bg_tuple)?;
         (plan, json!({"final_alpha":result.final_alpha,"alpha_trace":result.alpha_trace,
             "fine_acceptance_rate":result.fine_acceptance_rate,"coarse_acceptance_rate":result.coarse_acceptance_rate}))
     } else {
-        (run_multiscale_portable(&g.adjacency, &g.population, &edges, o.districts, tolerance, o.iterations,
+        (run_multiscale_portable(bisect_ensemble::recom::multiscale_chain, &g.adjacency, &g.population, &edges, o.districts, tolerance, o.iterations,
             o.seed, input.total_steps, input.alpha, input.percentile, Some(&geoids), fine_level, &input.coarse_level, bg_tuple)?, Value::Null)
     };
     let mut assignment = BTreeMap::new(); let mut populations = vec![0i64; o.districts];

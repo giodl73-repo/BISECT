@@ -738,7 +738,7 @@ fn test_l2_runner_emits_and_verifies_full_audit_package() {
     std::fs::create_dir_all(&report_dir).unwrap();
     write_l2_ilp_audit_report(&report_dir, "node_root");
     let summary_path = report_dir.join("audit-summary.json");
-    crate::ilp_audit::write_ilp_audit_summary_for_dir(&report_dir, &summary_path).unwrap();
+    crate::ilp_audit::write_ilp_audit_summary_for_dir(&bisect_ilp::StandardIlpBackend, &report_dir, &summary_path).unwrap();
     let summary_sha256 = bisect_report::sha256_file(&summary_path).unwrap();
 
     let sidecars = write_rplan_audit_sidecars(

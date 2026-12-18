@@ -7,7 +7,7 @@ license.workspace = true
 description = "Optional RCOUNT district aggregation over RPLAN/RCTX assignments"
 
 [dependencies]
-rcount-core = { path = "../rcount-core" }
+rcount-contract = { path = "../rcount-contract" }
 rctx-core = { path = "../rctx-core" }
 rplan-core = { path = "../rplan-core" }
 serde.workspace = true
@@ -16,6 +16,7 @@ thiserror.workspace = true
 
 [dev-dependencies]
 rcount-io = { path = "../rcount-io" }
+rcount-core = { path = "../rcount-core" }
 rplan-io = { path = "../rplan-io" }
 tempfile.workspace = true
 

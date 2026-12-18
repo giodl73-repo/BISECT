@@ -7,7 +7,7 @@ use super::*;
 fn merge_split_produces_valid_k2_partition() {
     let (adj, pop) = small_grid(4, 4);
     let ew = HashMap::new();
-    let asgn = run_merge_split(&adj, &pop, &ew, 2, 0.05, 10, 42, 50, 0.0)
+    let asgn = run_merge_split(bisect_ensemble::merge_split::MergeSplitChain::new, &adj, &pop, &ew, 2, 0.05, 10, 42, 50, 0.0)
         .expect("merge_split k=2 must succeed");
     assert_eq!(asgn.len(), 16, "all 16 tracts must be assigned");
     let districts: std::collections::HashSet<usize> = asgn.values().copied().collect();
@@ -22,9 +22,9 @@ fn merge_split_produces_valid_k2_partition() {
 fn merge_split_p0_le_p1_ec() {
     let (adj, pop) = small_grid(4, 4);
     let ew = HashMap::new();
-    let asgn_p0 = run_merge_split(&adj, &pop, &ew, 2, 0.10, 10, 77, 200, 0.0)
+    let asgn_p0 = run_merge_split(bisect_ensemble::merge_split::MergeSplitChain::new, &adj, &pop, &ew, 2, 0.10, 10, 77, 200, 0.0)
         .expect("merge_split p=0.0 must succeed");
-    let asgn_p1 = run_merge_split(&adj, &pop, &ew, 2, 0.10, 10, 77, 200, 1.0)
+    let asgn_p1 = run_merge_split(bisect_ensemble::merge_split::MergeSplitChain::new, &adj, &pop, &ew, 2, 0.10, 10, 77, 200, 1.0)
         .expect("merge_split p=1.0 must succeed");
     let ec_p0 = count_edge_cuts(&asgn_p0, &adj);
     let ec_p1 = count_edge_cuts(&asgn_p1, &adj);
@@ -39,9 +39,9 @@ fn merge_split_p0_le_p1_ec() {
 fn merge_split_deterministic() {
     let (adj, pop) = small_grid(4, 4);
     let ew = HashMap::new();
-    let asgn1 = run_merge_split(&adj, &pop, &ew, 2, 0.05, 10, 42, 100, 0.5)
+    let asgn1 = run_merge_split(bisect_ensemble::merge_split::MergeSplitChain::new, &adj, &pop, &ew, 2, 0.05, 10, 42, 100, 0.5)
         .expect("first run must succeed");
-    let asgn2 = run_merge_split(&adj, &pop, &ew, 2, 0.05, 10, 42, 100, 0.5)
+    let asgn2 = run_merge_split(bisect_ensemble::merge_split::MergeSplitChain::new, &adj, &pop, &ew, 2, 0.05, 10, 42, 100, 0.5)
         .expect("second run must succeed");
     assert_eq!(asgn1, asgn2, "same seed must produce identical assignment");
 }
@@ -51,7 +51,7 @@ fn merge_split_deterministic() {
 fn merge_split_zero_steps_returns_initial() {
     let (adj, pop) = small_grid(4, 4);
     let ew = HashMap::new();
-    let asgn = run_merge_split(&adj, &pop, &ew, 2, 0.05, 10, 99, 0, 0.0)
+    let asgn = run_merge_split(bisect_ensemble::merge_split::MergeSplitChain::new, &adj, &pop, &ew, 2, 0.05, 10, 99, 0, 0.0)
         .expect("merge_split steps=0 must succeed");
     assert_eq!(asgn.len(), 16, "all 16 tracts must be assigned");
     let districts: std::collections::HashSet<usize> = asgn.values().copied().collect();
@@ -66,9 +66,9 @@ fn merge_split_acceptance_rate_positive() {
     let ew = HashMap::new();
     // Use generous tolerance (0.20) so the MH ratio allows proposals to pass.
     // Run 500 steps — on a 4x4 balanced grid at least a few should be accepted.
-    let asgn_p0 = run_merge_split(&adj, &pop, &ew, 2, 0.20, 10, 55, 500, 0.0)
+    let asgn_p0 = run_merge_split(bisect_ensemble::merge_split::MergeSplitChain::new, &adj, &pop, &ew, 2, 0.20, 10, 55, 500, 0.0)
         .expect("merge_split must succeed");
-    let asgn_p1 = run_merge_split(&adj, &pop, &ew, 2, 0.20, 10, 55, 500, 1.0)
+    let asgn_p1 = run_merge_split(bisect_ensemble::merge_split::MergeSplitChain::new, &adj, &pop, &ew, 2, 0.20, 10, 55, 500, 1.0)
         .expect("merge_split must succeed");
     // If acceptance_rate > 0, p=0.0 and p=1.0 may select different plans.
     // At minimum, each must be a valid 2-district partition.
@@ -97,6 +97,7 @@ fn pt_produces_valid_k2_partition() {
     let (adj, pop) = small_grid(4, 4);
     let ew = HashMap::new();
     let asgn = run_parallel_tempering(
+        bisect_ensemble::parallel_tempering::sample_parallel_tempering,
         &adj, &pop, &ew, 2,     // num_districts
         10,    // niter
         42,    // base_seed
@@ -123,7 +124,7 @@ fn pt_p0_le_p1_ec() {
     let (adj, pop) = small_grid(4, 4);
     let ew = HashMap::new();
     let run = |p: f64| {
-        run_parallel_tempering(&adj, &pop, &ew, 2, 10, 99, 2, 5, 0.005, 0.05, 30, p)
+        run_parallel_tempering(bisect_ensemble::parallel_tempering::sample_parallel_tempering, &adj, &pop, &ew, 2, 10, 99, 2, 5, 0.005, 0.05, 30, p)
             .expect("pt must succeed")
     };
     let a0 = run(0.0);
@@ -148,7 +149,7 @@ fn pt_deterministic() {
     let (adj, pop) = small_grid(4, 4);
     let ew = HashMap::new();
     let run = || {
-        run_parallel_tempering(&adj, &pop, &ew, 2, 10, 314159, 3, 5, 0.005, 0.05, 25, 0.0)
+        run_parallel_tempering(bisect_ensemble::parallel_tempering::sample_parallel_tempering, &adj, &pop, &ew, 2, 10, 314159, 3, 5, 0.005, 0.05, 25, 0.0)
             .expect("pt must succeed")
     };
     let a1 = run();
@@ -161,7 +162,7 @@ fn pt_deterministic() {
 fn pt_zero_steps_returns_initial() {
     let (adj, pop) = small_grid(4, 4);
     let ew = HashMap::new();
-    let asgn = run_parallel_tempering(&adj, &pop, &ew, 2, 10, 42, 2, 5, 0.005, 0.05, 0, 0.0)
+    let asgn = run_parallel_tempering(bisect_ensemble::parallel_tempering::sample_parallel_tempering, &adj, &pop, &ew, 2, 10, 42, 2, 5, 0.005, 0.05, 0, 0.0)
         .expect("steps=0 must succeed");
     assert_eq!(asgn.len(), 16, "all tracts must be assigned");
     let districts: std::collections::HashSet<usize> = asgn.values().copied().collect();
@@ -202,6 +203,7 @@ fn vra_recom_produces_valid_k2_partition() {
     // minority_vap: first 8 tracts (top half) have 0.6, rest have 0.1
     let minority_vap: Vec<f64> = (0..16).map(|i| if i < 8 { 0.6 } else { 0.1 }).collect();
     let asgn = run_vra_recom(
+        bisect_ensemble::vra_recom::VraRecomChain::new,
         &adj,
         &pop,
         &ew,
@@ -230,7 +232,7 @@ fn vra_recom_p0_le_p1_ec() {
     let ew = HashMap::new();
     let minority_vap: Vec<f64> = (0..16).map(|i| if i < 8 { 0.6 } else { 0.1 }).collect();
     let run = |p: f64| {
-        run_vra_recom(&adj, &pop, &ew, 2, 10, 77, 50, p, 0.50, &minority_vap)
+        run_vra_recom(bisect_ensemble::vra_recom::VraRecomChain::new, &adj, &pop, &ew, 2, 10, 77, 50, p, 0.50, &minority_vap)
             .expect("vra_recom must succeed")
     };
     let a0 = run(0.0);
@@ -256,7 +258,7 @@ fn vra_recom_deterministic() {
     let ew = HashMap::new();
     let minority_vap: Vec<f64> = (0..16).map(|i| if i < 8 { 0.6 } else { 0.1 }).collect();
     let run = || {
-        run_vra_recom(&adj, &pop, &ew, 2, 10, 271828, 30, 0.0, 0.50, &minority_vap)
+        run_vra_recom(bisect_ensemble::vra_recom::VraRecomChain::new, &adj, &pop, &ew, 2, 10, 271828, 30, 0.0, 0.50, &minority_vap)
             .expect("vra_recom must succeed")
     };
     let a1 = run();
@@ -272,7 +274,7 @@ fn vra_recom_zero_minority_vap_no_vra_rejection() {
     let ew = HashMap::new();
     // All zero → no protected districts → VRA enforcement is a no-op.
     let minority_vap: Vec<f64> = vec![0.0; 16];
-    let asgn = run_vra_recom(&adj, &pop, &ew, 2, 10, 13, 20, 0.0, 0.50, &minority_vap)
+    let asgn = run_vra_recom(bisect_ensemble::vra_recom::VraRecomChain::new, &adj, &pop, &ew, 2, 10, 13, 20, 0.0, 0.50, &minority_vap)
         .expect("vra_recom with zero minority_vap must succeed");
     assert_eq!(asgn.len(), 16, "all tracts must be assigned");
     let districts: std::collections::HashSet<usize> = asgn.values().copied().collect();
@@ -286,19 +288,19 @@ fn vra_recom_report_and_invalid_demographics() {
     let (adj, pop) = small_grid(4, 4);
     let ew = HashMap::new();
     for fractions in [vec![0.5; 15], vec![f64::NAN; 16], vec![1.01; 16], vec![-0.1; 16]] {
-        assert!(run_vra_recom_detailed(&adj, &pop, &ew, 2, 100, 42, 0, 0.5, 0.5, &fractions).is_err());
+        assert!(run_vra_recom_detailed(bisect_ensemble::vra_recom::VraRecomChain::new, &adj, &pop, &ew, 2, 100, 42, 0, 0.5, 0.5, &fractions).is_err());
     }
     for threshold in [f64::NAN, -0.1, 1.01] {
-        assert!(run_vra_recom_detailed(&adj, &pop, &ew, 2, 100, 42, 0, 0.5, threshold, &[0.5; 16]).is_err());
+        assert!(run_vra_recom_detailed(bisect_ensemble::vra_recom::VraRecomChain::new, &adj, &pop, &ew, 2, 100, 42, 0, 0.5, threshold, &[0.5; 16]).is_err());
     }
     for steps in [0, 30] {
-        let (plan, report) = run_vra_recom_detailed(&adj, &pop, &ew, 2, 100, 4294967297, steps, 0.5, 0.5, &[0.5; 16]).unwrap();
+        let (plan, report) = run_vra_recom_detailed(bisect_ensemble::vra_recom::VraRecomChain::new, &adj, &pop, &ew, 2, 100, 4294967297, steps, 0.5, 0.5, &[0.5; 16]).unwrap();
         assert_eq!(report.protected_districts, vec![1, 2]);
         assert_eq!(report.proposals, steps as u64);
         assert_eq!(report.accepted_moves + report.mh_rejections + report.minority_rejections, report.proposals);
         assert_eq!(report.retained_records, report.accepted_moves as usize + 1);
         assert_eq!(report.selected_rank, report.retained_records / 2);
-        assert_eq!(plan, run_vra_recom(&adj, &pop, &ew, 2, 100, 4294967297, steps, 0.5, 0.5, &[0.5; 16]).unwrap());
+        assert_eq!(plan, run_vra_recom(bisect_ensemble::vra_recom::VraRecomChain::new, &adj, &pop, &ew, 2, 100, 4294967297, steps, 0.5, 0.5, &[0.5; 16]).unwrap());
         if steps == 0 {
             assert!(report.initial_assignment.iter().enumerate().all(|(i, d)| plan[&i] == *d as usize));
         }
