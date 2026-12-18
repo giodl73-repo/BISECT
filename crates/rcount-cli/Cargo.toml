@@ -6,6 +6,9 @@ authors.workspace = true
 license.workspace = true
 description = "RCOUNT command-line verifier"
 
+[package.metadata.bick]
+role = "binary"
+
 [[bin]]
 name = "rcount"
 path = "src/main.rs"
