@@ -1,4 +1,4 @@
-use bisect_core::state_code_to_fips as core_fips;
+use bisect_geography::state_code_to_fips;
 use serde_json::Value;
 /// import.rs — GeoJSON district polygon → PIP tract assignment + nearest fallback.
 ///
@@ -222,7 +222,7 @@ pub fn import_plan_to_rplan(
 
     let mut metadata = crate::rplan::RplanMetadata {
         label: label.to_string(),
-        state_fips: core_fips(&state_code.to_uppercase())
+        state_fips: state_code_to_fips(&state_code.to_uppercase())
             .unwrap_or("00")
             .to_string(),
         state_code: state_code.to_uppercase(),
