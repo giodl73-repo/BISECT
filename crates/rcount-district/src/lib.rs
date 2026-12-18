@@ -3,8 +3,10 @@ use rcount_core::{
     CountStatus, LineageKind, RcountPackage, RctxReference, ReportingUnit, ReportingUnitKind,
     ReportingUnitLineage, Selection, SelectionKind, SelectionTotal, Summary,
 };
-use rplan_core::{CanonicalOrder, DistrictPlan, PlanUnitIndex, RplanContext, UnitKind};
-use rplan_io::{read_rctx_str, read_rplan_str, RplanDocument, RplanMetadataV02, RplanProvenance};
+use rplan_core::{
+    read_rctx_str, read_rplan_str, CanonicalOrder, DistrictPlan, PlanUnitIndex, RplanContext,
+    RplanDocument, RplanMetadataV02, RplanProvenance, UnitKind,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::BufRead;
@@ -22,7 +24,7 @@ pub enum RcountDistrictError {
     #[error("rplan core error: {0}")]
     RplanCore(#[from] rplan_core::RplanCoreError),
     #[error("rplan io error: {0}")]
-    RplanIo(#[from] rplan_io::RplanIoError),
+    RplanIo(#[from] rplan_core::RplanIoError),
     #[error("json error: {0}")]
     Json(#[from] serde_json::Error),
     #[error("filesystem error: {0}")]
@@ -387,7 +389,7 @@ pub fn synthetic_summary_basic_rplan_document() -> Result<RplanDocument, RcountD
     };
     plan.validate()?;
     Ok(RplanDocument {
-        rplan_version: rplan_io::RPLAN_V02.to_string(),
+        rplan_version: rplan_core::RPLAN_V02.to_string(),
         plan,
         metadata: RplanMetadataV02 {
             label: "synthetic-count-districts".to_string(),
@@ -452,7 +454,7 @@ pub fn synthetic_rplan_document_for_units(
     };
     plan.validate()?;
     Ok(RplanDocument {
-        rplan_version: rplan_io::RPLAN_V02.to_string(),
+        rplan_version: rplan_core::RPLAN_V02.to_string(),
         plan,
         metadata: RplanMetadataV02 {
             label: label.to_string(),

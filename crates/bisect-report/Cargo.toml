@@ -8,7 +8,7 @@ description = "RPLAN format, PlanManifest, validate/migrate, report/export/impor
 
 [dependencies]
 bisect-geography = { path = "../bisect-geography" }
-rplan-io = { path = "../rplan-io" }
+rplan-core = { path = "../rplan-core" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror.workspace = true
@@ -26,5 +26,4 @@ base64 = "0.22"
 csv = "1"
 
 [dev-dependencies]
-rplan-core = { path = "../rplan-core" }
 tempfile = "3"
