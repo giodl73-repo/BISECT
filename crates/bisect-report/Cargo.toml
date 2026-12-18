@@ -7,7 +7,7 @@ license = "MIT"
 description = "RPLAN format, PlanManifest, validate/migrate, report/export/import for BISECT CLI"
 
 [dependencies]
-bisect-core = { path = "../bisect-core" }
+bisect-geography = { path = "../bisect-geography" }
 rplan-core = { path = "../rplan-core" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
