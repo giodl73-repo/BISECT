@@ -14,6 +14,7 @@ name = "rcount"
 path = "src/main.rs"
 
 [dependencies]
+rplan-core = { path = "../rplan-core" }
 rcount-audit = { path = "../rcount-audit" }
 rcount-core = { path = "../rcount-core" }
 rcount-district = { path = "../rcount-district" }
@@ -24,6 +25,5 @@ anyhow.workspace = true
 
 [dev-dependencies]
 rctx-core = { path = "../rctx-core" }
-rplan-core = { path = "../rplan-core" }
 rplan-io = { path = "../rplan-io" }
 tempfile.workspace = true
