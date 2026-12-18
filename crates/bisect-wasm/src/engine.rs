@@ -726,7 +726,7 @@ pub fn execute(request: Request) -> Result<Value, String> {
                 }
                 "vra-recom" => {
                     let (fractions, identity) = demographic.as_ref().unwrap();
-                    let (plan, report) = run_vra_recom_detailed(a,p,&e,k,it,seed,o.steps,q,o.vra_threshold.unwrap(),fractions)?;
+                    let (plan, report) = run_vra_recom_detailed(bisect_ensemble::vra_recom::VraRecomChain::new, a,p,&e,k,it,seed,o.steps,q,o.vra_threshold.unwrap(),fractions)?;
                     structure_evidence=Some(json!({"method":"vra-recom","rng":"chacha12-u64-v1","steps":o.steps,"threshold":o.vra_threshold,
                         "basis":demographics.as_ref().unwrap().basis,"minority_aggregation":"unweighted-tract-mean",
                         "population_tolerance_percent":0.5,"selection":"initial-and-accepted-unweighted-cut-percentile",
@@ -766,12 +766,12 @@ pub fn execute(request: Request) -> Result<Value, String> {
                 "forest-recom" => {
                     structure_evidence=Some(json!({"method":"forest-recom","rng":"chacha12-u64-v1","steps":o.steps,"percentile":q,
                         "selection":"initial-and-accepted-unweighted-cut-percentile","rank_rule":"floor(p*record-count), clamped","seed_domains":["FR_FORWARD_","FR_REVERSE_"]}));
-                    run_forest_recom(a, p, &e, k, t, it, seed, o.steps, q)?
+                    run_forest_recom(bisect_ensemble::forest_recom::ForestRecomChain::new, a, p, &e, k, t, it, seed, o.steps, q)?
                 },
                 "merge-split" => {
                     structure_evidence=Some(json!({"method":"merge-split","rng":"chacha12-u64-v1","steps":o.steps,"percentile":q,
                         "selection":"initial-and-accepted-unweighted-cut-percentile","rank_rule":"floor(p*record-count), clamped","seed_domains":["MS_STEP_","MS_REVERSE_"]}));
-                    run_merge_split(a, p, &e, k, t, it, seed, o.steps, q)?
+                    run_merge_split(bisect_ensemble::merge_split::MergeSplitChain::new, a, p, &e, k, t, it, seed, o.steps, q)?
                 },
                 "short-burst" => {
                     run_short_burst(bisect_ensemble::short_burst::sample_recom_burst, a, p, &e, k, t, it, seed, o.burst_length.unwrap_or(20), o.n_bursts.unwrap_or(o.steps.div_ceil(20)), q)?.0
@@ -799,7 +799,7 @@ pub fn execute(request: Request) -> Result<Value, String> {
                                 "cold_tolerance":o.pt_cold_tol,"hot_tolerance":o.pt_hot_tol,"steps":o.seeds,
                                 "selection":"cold-record-unweighted-cut-percentile","rng":"chacha12-u64-v1","swap_support":"both-receiving-tolerances"}));
                         }
-                        run_parallel_tempering(a, p, &e, k, it, seed, o.pt_replicas.unwrap_or(4), o.pt_swap_interval.unwrap_or(10), o.pt_cold_tol.unwrap_or(t), o.pt_hot_tol.unwrap_or(t*4.0), o.seeds, q)?
+                        run_parallel_tempering(bisect_ensemble::parallel_tempering::sample_parallel_tempering, a, p, &e, k, it, seed, o.pt_replicas.unwrap_or(4), o.pt_swap_interval.unwrap_or(10), o.pt_cold_tol.unwrap_or(t), o.pt_hot_tol.unwrap_or(t*4.0), o.seeds, q)?
                     }
                 }
                 _ => unreachable!(),

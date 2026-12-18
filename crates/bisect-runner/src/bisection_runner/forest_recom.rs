@@ -1,4 +1,5 @@
 use super::*;
+use bisect_ensemble_contract::{PairedChain, PairedChainFactory};
 
 // ── ForestRecomChain ──────────────────────────────────────────────────────────
 
@@ -11,7 +12,8 @@ use super::*;
 /// 4. Sort by (EC ASC, step_idx ASC) and return plan at rank floor(p × accepted_count).
 ///
 /// If no steps are accepted, return the initial plan.
-pub fn run_forest_recom(
+pub fn run_forest_recom<Chain: PairedChain<Step = Option<usize>>>(
+    make_chain: PairedChainFactory<Chain>,
     adjacency: &[Vec<usize>],
     vertex_weights: &[i64],
     edge_weights: &HashMap<(usize, usize), f64>,
@@ -22,7 +24,6 @@ pub fn run_forest_recom(
     steps: usize,
     p: f64,
 ) -> Result<HashMap<usize, usize>, String> {
-    use bisect_ensemble::forest_recom::ForestRecomChain;
     use rand_chacha::ChaCha12Rng;
     use rand::SeedableRng;
     use sha2::Digest;
@@ -62,7 +63,7 @@ pub fn run_forest_recom(
 
     let pop: Vec<i64> = vertex_weights.to_vec();
 
-    let mut chain = ForestRecomChain::new(
+    let mut chain = make_chain(
         local_adj,
         pop,
         initial_assignment,
@@ -73,7 +74,7 @@ pub fn run_forest_recom(
     // Include initial plan in the accepted list.
     let initial_ec = count_edge_cuts(&initial, adjacency);
     let mut accepted: Vec<(usize, usize, Vec<u32>)> = Vec::new();
-    accepted.push((initial_ec, 0, chain.assignment.clone()));
+    accepted.push((initial_ec, 0, chain.assignment().to_vec()));
 
     for step_idx in 0..steps {
         // Derive two independent seeds for forward/reverse trees.
@@ -103,10 +104,8 @@ pub fn run_forest_recom(
         let mut rng_forward = ChaCha12Rng::seed_from_u64(forward_seed);
         let mut rng_reverse = ChaCha12Rng::seed_from_u64(reverse_seed);
 
-        let rec = chain.step_portable(&mut rng_forward, &mut rng_reverse);
-        if rec.accepted {
-            let ec = rec.cut_edges;
-            accepted.push((ec, step_idx + 1, chain.assignment.clone()));
+        if let Some(ec) = chain.advance(&mut rng_forward, &mut rng_reverse) {
+            accepted.push((ec, step_idx + 1, chain.assignment().to_vec()));
         }
     }
 

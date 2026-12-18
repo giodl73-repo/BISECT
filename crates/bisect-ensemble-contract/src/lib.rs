@@ -43,3 +43,42 @@ pub trait MultiscaleChain {
 }
 
 pub type MultiscaleChainFactory<Chain> = fn(Vec<Vec<u32>>, Vec<i64>, Vec<u32>, u32, f64) -> Chain;
+
+/// A chain driven by independent portable forward and reverse random streams.
+pub trait PairedChain {
+    type Step;
+
+    fn assignment(&self) -> &[u32];
+    fn advance<R: rand::Rng>(&mut self, forward: &mut R, reverse: &mut R) -> Self::Step;
+}
+
+pub type PairedChainFactory<Chain> = fn(Vec<Vec<u32>>, Vec<i64>, Vec<u32>, u32, f64) -> Chain;
+pub type VraChainFactory<Chain> =
+    fn(Vec<Vec<u32>>, Vec<i64>, Vec<u32>, u32, f64, Vec<f64>, f64) -> Chain;
+
+pub struct VraCounters {
+    pub proposals: u64,
+    pub accepted_moves: u64,
+    pub mh_rejections: u64,
+    pub minority_rejections: u64,
+}
+
+pub trait VraChain: PairedChain<Step = Option<usize>> {
+    fn counters(&self) -> VraCounters;
+}
+
+pub struct ParallelTemperingRequest {
+    pub adjacency: Vec<Vec<u32>>,
+    pub population: Vec<i64>,
+    pub initial_assignment: Vec<u32>,
+    pub districts: u32,
+    pub cold_tolerance: f64,
+    pub hot_tolerance: f64,
+    pub replicas: usize,
+    pub swap_interval: usize,
+    pub seed: u64,
+    pub steps: usize,
+    pub percentile: f64,
+}
+
+pub type ParallelTemperingSampler = fn(ParallelTemperingRequest) -> Vec<u32>;

@@ -59,3 +59,16 @@ supply the chain factory.
 Locked offline validation passed 15 multiscale tests and 107 Ensemble
 tests, plus CLI test compilation and the WASM check. BICK now points
 to forest_recom.rs and merge_split.rs for the remaining Ensemble edge.
+
+## Ensemble chain composition
+
+On base 986c36f5, the CLI and WASM supply the forest ReCom, merge-split,
+VRA ReCom and parallel tempering implementations. The runner still
+owns initialization, endpoint acceptance and ranking, and VRA report
+composition. Ensemble retains chain rules and the tempering RNG schedule.
+Rust callers of these runner entry points now supply the sampler or
+chain factory.
+
+BICK no longer reports a runner-to-Ensemble production dependency.
+The runner and Ensemble passed 397 locked offline library tests with
+12 ignored. CLI test compilation and the wasm32 check passed.
