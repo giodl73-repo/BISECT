@@ -1,4 +1,5 @@
-use crate::*;
+use crate::{CountStatus, ManualAuditStatus, RationalValue, RlaDiscrepancyKind, RlaStoppingStatus};
+use thiserror::Error;
 
 #[derive(Debug, Error, Clone, PartialEq, Eq)]
 pub enum RcountCoreError {

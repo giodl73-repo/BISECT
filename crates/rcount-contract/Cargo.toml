@@ -1,0 +1,16 @@
+[package]
+name = "rcount-contract"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "RCOUNT count-ledger and audit evidence types"
+
+[package.metadata.bick]
+role = "contract"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true

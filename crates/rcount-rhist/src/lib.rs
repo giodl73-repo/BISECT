@@ -1,4 +1,4 @@
-use rcount_core::{LineageKind, RcountPackage, ReportingUnitLineage};
+use rcount_contract::{LineageKind, RcountPackage, ReportingUnitLineage};
 use rhist_core::{LineageConfidence, LineageEvent, LineageEventKind};
 use std::collections::BTreeMap;
 use thiserror::Error;
