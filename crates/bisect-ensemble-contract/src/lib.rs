@@ -19,3 +19,18 @@ pub struct RecomSearch {
     pub steps: usize,
     pub sampler: RecomPercentileSampler,
 }
+
+/// One portable burst. Initialization, endpoint ranking, and burst seed derivation
+/// belong to the caller. The sampler owns the chain and its random draws.
+pub struct BurstRequest {
+    pub adjacency: Vec<Vec<u32>>,
+    pub population: Vec<i64>,
+    pub initial_assignment: Vec<u32>,
+    pub districts: u32,
+    pub tolerance: f64,
+    pub seed: u64,
+    pub steps: usize,
+}
+
+/// Return one district ID per input vertex, in the original vertex order.
+pub type BurstSampler = fn(BurstRequest) -> Vec<u32>;

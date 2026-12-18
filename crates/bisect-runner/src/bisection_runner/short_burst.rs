@@ -1,4 +1,5 @@
 use super::*;
+use bisect_ensemble_contract::{BurstRequest, BurstSampler};
 
 // ── ShortBurst ────────────────────────────────────────────────────────────────
 
@@ -17,6 +18,7 @@ use super::*;
 ///
 /// Returns `(assignment, burst_seeds, selected_burst_idx)`.
 pub fn run_short_burst(
+    sampler: BurstSampler,
     adjacency: &[Vec<usize>],
     vertex_weights: &[i64],
     edge_weights: &HashMap<(usize, usize), f64>,
@@ -28,7 +30,6 @@ pub fn run_short_burst(
     n_bursts: usize,
     p: f64,
 ) -> Result<(HashMap<usize, usize>, Vec<u64>, usize), String> {
-    use bisect_ensemble::recom::RecomChain;
     use sha2::Digest;
 
     if num_districts <= 1 {
@@ -101,21 +102,15 @@ pub fn run_short_burst(
         let chain_seed = derive_seed(burst_idx);
         burst_seeds.push(chain_seed);
 
-        let mut rng = rand_chacha::ChaCha12Rng::seed_from_u64(chain_seed);
-        let mut chain = RecomChain::new(
-            adj_u32.clone(),
-            pop.clone(),
-            current_vec.clone(),
-            num_districts as u32,
-            balance_tolerance,
-        );
-
-        for _ in 0..burst_length {
-            chain.step_portable(&mut rng);
-        }
-
-        // Record ENDPOINT (not minimum within burst).
-        let endpoint = chain.assignment.clone();
+        let endpoint = sampler(BurstRequest {
+            adjacency: adj_u32.clone(),
+            population: pop.clone(),
+            initial_assignment: current_vec,
+            districts: num_districts as u32,
+            tolerance: balance_tolerance,
+            seed: chain_seed,
+            steps: burst_length,
+        });
         let ec = count_ec_vec(&endpoint);
         endpoints.push((ec, burst_idx, endpoint.clone()));
 
@@ -159,6 +154,7 @@ pub fn run_short_burst(
 ///
 /// Returns `HashMap<usize, usize>` (tract → district, 1-based).
 pub fn run_short_burst_forest(
+    sampler: BurstSampler,
     adjacency: &[Vec<usize>],
     vertex_weights: &[i64],
     edge_weights: &HashMap<(usize, usize), f64>,
@@ -170,8 +166,6 @@ pub fn run_short_burst_forest(
     n_bursts: usize,
     p: f64,
 ) -> Result<HashMap<usize, usize>, String> {
-    use bisect_ensemble::forest_recom::ForestRecomChain;
-    use rand::SeedableRng;
     use sha2::Digest;
 
     if num_districts <= 1 {
@@ -234,28 +228,6 @@ pub fn run_short_burst_forest(
         u64::from_le_bytes(d[..8].try_into().unwrap())
     };
 
-    // Derive per-step forward seed: SHA-256("SBF_FWD_" || step:u32le || "_" || burst_seed:u64le).
-    let derive_forward_seed = |step: u32, burst_seed: u64| -> u64 {
-        let mut h = sha2::Sha256::new();
-        h.update(b"SBF_FWD_");
-        h.update(step.to_le_bytes());
-        h.update(b"_");
-        h.update(burst_seed.to_le_bytes());
-        let d = h.finalize();
-        u64::from_le_bytes(d[..8].try_into().unwrap())
-    };
-
-    // Derive per-step reverse seed: SHA-256("SBF_REV_" || step:u32le || "_" || burst_seed:u64le).
-    let derive_reverse_seed = |step: u32, burst_seed: u64| -> u64 {
-        let mut h = sha2::Sha256::new();
-        h.update(b"SBF_REV_");
-        h.update(step.to_le_bytes());
-        h.update(b"_");
-        h.update(burst_seed.to_le_bytes());
-        let d = h.finalize();
-        u64::from_le_bytes(d[..8].try_into().unwrap())
-    };
-
     let mut current_vec = assignment_to_vec(&initial);
 
     // Collect (ec, burst_idx, assignment_vec).
@@ -264,24 +236,15 @@ pub fn run_short_burst_forest(
     for burst_idx in 0..n_bursts {
         let burst_seed = derive_burst_seed(burst_idx);
 
-        let mut chain = ForestRecomChain::new(
-            adj_u32.clone(),
-            pop.clone(),
-            current_vec.clone(),
-            num_districts as u32,
-            balance_tolerance,
-        );
-
-        for step in 0..burst_length {
-            let fwd_seed = derive_forward_seed(step as u32, burst_seed);
-            let rev_seed = derive_reverse_seed(step as u32, burst_seed);
-            let mut rng_fwd = rand_chacha::ChaCha12Rng::seed_from_u64(fwd_seed);
-            let mut rng_rev = rand_chacha::ChaCha12Rng::seed_from_u64(rev_seed);
-            chain.step_portable(&mut rng_fwd, &mut rng_rev);
-        }
-
-        // Record ENDPOINT (not minimum within burst).
-        let endpoint = chain.assignment.clone();
+        let endpoint = sampler(BurstRequest {
+            adjacency: adj_u32.clone(),
+            population: pop.clone(),
+            initial_assignment: current_vec,
+            districts: num_districts as u32,
+            tolerance: balance_tolerance,
+            seed: burst_seed,
+            steps: burst_length,
+        });
         let ec = count_ec_vec(&endpoint);
         endpoints.push((ec, burst_idx, endpoint.clone()));
 
@@ -325,6 +288,7 @@ pub fn run_short_burst_forest(
 ///
 /// Returns `HashMap<usize, usize>` (tract → district, 1-based).
 pub fn run_short_burst_merge_split(
+    sampler: BurstSampler,
     adjacency: &[Vec<usize>],
     vertex_weights: &[i64],
     edge_weights: &HashMap<(usize, usize), f64>,
@@ -336,8 +300,6 @@ pub fn run_short_burst_merge_split(
     n_bursts: usize,
     p: f64,
 ) -> Result<HashMap<usize, usize>, String> {
-    use bisect_ensemble::merge_split::MergeSplitChain;
-    use rand::SeedableRng;
     use sha2::Digest;
 
     if num_districts <= 1 {
@@ -400,28 +362,6 @@ pub fn run_short_burst_merge_split(
         u64::from_le_bytes(d[..8].try_into().unwrap())
     };
 
-    // Derive per-step forward seed: SHA-256("SBF_FWD_" || step:u32le || "_" || burst_seed:u64le).
-    let derive_forward_seed = |step: u32, burst_seed: u64| -> u64 {
-        let mut h = sha2::Sha256::new();
-        h.update(b"SBF_FWD_");
-        h.update(step.to_le_bytes());
-        h.update(b"_");
-        h.update(burst_seed.to_le_bytes());
-        let d = h.finalize();
-        u64::from_le_bytes(d[..8].try_into().unwrap())
-    };
-
-    // Derive per-step reverse seed: SHA-256("SBF_REV_" || step:u32le || "_" || burst_seed:u64le).
-    let derive_reverse_seed = |step: u32, burst_seed: u64| -> u64 {
-        let mut h = sha2::Sha256::new();
-        h.update(b"SBF_REV_");
-        h.update(step.to_le_bytes());
-        h.update(b"_");
-        h.update(burst_seed.to_le_bytes());
-        let d = h.finalize();
-        u64::from_le_bytes(d[..8].try_into().unwrap())
-    };
-
     let mut current_vec = assignment_to_vec(&initial);
 
     // Collect (ec, burst_idx, assignment_vec).
@@ -430,24 +370,15 @@ pub fn run_short_burst_merge_split(
     for burst_idx in 0..n_bursts {
         let burst_seed = derive_burst_seed(burst_idx);
 
-        let mut chain = MergeSplitChain::new(
-            adj_u32.clone(),
-            pop.clone(),
-            current_vec.clone(),
-            num_districts as u32,
-            balance_tolerance,
-        );
-
-        for step in 0..burst_length {
-            let fwd_seed = derive_forward_seed(step as u32, burst_seed);
-            let rev_seed = derive_reverse_seed(step as u32, burst_seed);
-            let mut rng_fwd = rand_chacha::ChaCha12Rng::seed_from_u64(fwd_seed);
-            let mut rng_rev = rand_chacha::ChaCha12Rng::seed_from_u64(rev_seed);
-            chain.step_portable(&mut rng_fwd, &mut rng_rev);
-        }
-
-        // Record ENDPOINT (not minimum within burst).
-        let endpoint = chain.assignment.clone();
+        let endpoint = sampler(BurstRequest {
+            adjacency: adj_u32.clone(),
+            population: pop.clone(),
+            initial_assignment: current_vec,
+            districts: num_districts as u32,
+            tolerance: balance_tolerance,
+            seed: burst_seed,
+            steps: burst_length,
+        });
         let ec = count_ec_vec(&endpoint);
         endpoints.push((ec, burst_idx, endpoint.clone()));
 
