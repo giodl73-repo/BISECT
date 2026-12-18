@@ -262,7 +262,7 @@ pub fn validate_rplan(rplan: &RplanFile) -> Result<ValidationResult, RplanError>
 pub fn validate_rplan_str(json: &str) -> Result<ValidationResult, RplanError> {
     let value: serde_json::Value = serde_json::from_str(json)?;
     if value["rplan_version"].as_str() == Some("0.2") {
-        rplan_io::read_rplan_str(json).map_err(|err| RplanError::RplanV02(err.to_string()))?;
+        rplan_core::read_rplan_str(json).map_err(|err| RplanError::RplanV02(err.to_string()))?;
         return Ok(ValidationResult {
             valid: true,
             warnings: Vec::new(),
@@ -275,9 +275,9 @@ pub fn validate_rplan_str(json: &str) -> Result<ValidationResult, RplanError> {
 
 /// Convert the legacy v0.1 report-layer representation into the generic
 /// RPLAN v0.2 document model used by `rplan-*` crates.
-pub fn to_rplan_v02_document(rplan: &RplanFile) -> Result<rplan_io::RplanDocument, RplanError> {
+pub fn to_rplan_v02_document(rplan: &RplanFile) -> Result<rplan_core::RplanDocument, RplanError> {
     let json = serde_json::to_string(rplan)?;
-    rplan_io::read_rplan_str(&json).map_err(|err| RplanError::RplanV02(err.to_string()))
+    rplan_core::read_rplan_str(&json).map_err(|err| RplanError::RplanV02(err.to_string()))
 }
 
 /// Write an RplanFile to disk at `path` (serialized as JSON).

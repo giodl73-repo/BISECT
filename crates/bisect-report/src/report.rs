@@ -273,7 +273,7 @@ fn read_rplan_source_hashes(ctx: &ReportContext, m: &PlanManifest) -> anyhow::Re
     let rctx_path = ctx.plan_dir.join(rctx_rel);
     let text = std::fs::read_to_string(&rctx_path)
         .map_err(|e| anyhow::anyhow!("[INPUT] cannot read RCTX {rctx_rel}: {e}"))?;
-    let context = rplan_io::read_rctx_str(&text)
+    let context = rplan_core::read_rctx_str(&text)
         .map_err(|e| anyhow::anyhow!("[INPUT] cannot parse RCTX {rctx_rel}: {e}"))?;
     Ok(if context.source_hashes.entries.is_empty() {
         serde_json::json!({
@@ -789,7 +789,7 @@ mod tests {
         };
         std::fs::write(
             ctx.plan_dir.join("context.rctx"),
-            rplan_io::write_rctx_string(&context).unwrap(),
+            rplan_core::write_rctx_string(&context).unwrap(),
         )
         .unwrap();
         std::fs::write(
