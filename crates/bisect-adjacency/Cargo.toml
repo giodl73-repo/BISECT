@@ -1,0 +1,13 @@
+[package]
+name = "bisect-adjacency"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "BISECT adjacency graph and binary interchange"
+
+[package.metadata.bick]
+role = "contract"
+
+[dependencies]
+thiserror.workspace = true
