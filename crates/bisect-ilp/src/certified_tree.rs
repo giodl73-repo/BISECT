@@ -5,7 +5,7 @@ use crate::{
     CertifiedSplitInstance, CertifiedSplitResult, ExactEdge,
     CERTIFIED_SPLIT_INSTANCE_SCHEMA_VERSION, CERTIFIED_SPLIT_MODEL_ID,
 };
-use bisect_core::BisectionTree;
+use bisect_schedule::BisectionTree;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use thiserror::Error;
@@ -28,7 +28,7 @@ pub struct CertifiedBisectionTree {
     pub tree_id: String,
     pub root_unit_universe_hash: String,
     pub k: usize,
-    /// Split artifacts in the exact BFS order of `bisect_core::BisectionTree`.
+    /// Split artifacts in the exact BFS order of `bisect_schedule::BisectionTree`.
     pub nodes: Vec<CertifiedSplitArtifacts>,
     /// One-seat leaves in lexicographic binary-path order.
     pub leaves: Vec<CertifiedBisectionLeaf>,
