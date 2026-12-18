@@ -19,6 +19,7 @@ members = [
     "crates/rstat-core",
     "crates/rmath-core",
     "crates/ropt-core",
+    "crates/bisect-geography",
     "crates/bisect-core",
     "crates/bisect-data",
     "crates/bisect-apportion",
