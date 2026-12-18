@@ -78,7 +78,7 @@ pub fn split_subgraph_bisection_ensemble_tuned(
     let local_pop: Vec<i64> = sorted.iter().map(|&g| vwgt[g]).collect();
 
     // Seed initial partition via METIS bisection.
-    let (init_left, init_right) = split_subgraph_tuned(
+    let (init_left, _) = split_subgraph_tuned(
         adjacency,
         vwgt,
         1,
@@ -112,37 +112,7 @@ pub fn split_subgraph_bisection_ensemble_tuned(
         RecomChain::new(local_adj, local_pop, initial_assignment, 2, chain_tolerance)
     };
 
-    let mut accepted_assignments: Vec<(usize, Vec<u32>)> = Vec::new();
-    // Include the initial METIS plan.
-    {
-        let ec: usize = chain
-            .assignment
-            .iter()
-            .enumerate()
-            .flat_map(|(v, &d)| chain.adj[v].iter().map(move |&nb| (v, nb as usize, d)))
-            .filter(|(v, nb, d)| chain.assignment[*nb] != *d && *nb > *v)
-            .count();
-        accepted_assignments.push((ec, chain.assignment.clone()));
-    }
-
-    for _ in 0..ensemble_steps {
-        let rec = chain.step_portable(&mut rng);
-        if rec.accepted {
-            let ec = rec.cut_edges;
-            accepted_assignments.push((ec, chain.assignment.clone()));
-        }
-    }
-
-    if accepted_assignments.is_empty() {
-        // No accepted proposals — return the METIS result.
-        return Ok((init_left, init_right));
-    }
-
-    // Sort by edge cut (ascending) and pick the p-th percentile.
-    accepted_assignments.sort_by_key(|(ec, _)| *ec);
-    let rank = ((p * accepted_assignments.len() as f64).floor() as usize)
-        .min(accepted_assignments.len() - 1);
-    let (_, chosen) = accepted_assignments.into_iter().nth(rank).unwrap();
+    let chosen = chain.sample_portable_percentile(&mut rng, ensemble_steps, p);
 
     let left: HashSet<usize> = sorted
         .iter()
