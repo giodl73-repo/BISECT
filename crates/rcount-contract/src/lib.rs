@@ -5,6 +5,8 @@ use serde::{Deserialize, Serialize};
 mod error;
 mod hash;
 
+pub mod package;
+
 pub use error::RcountCoreError;
 pub use hash::{canonical_hash, package_content_hash, record_hash};
 

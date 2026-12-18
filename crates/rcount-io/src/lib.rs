@@ -34,5 +34,35 @@ pub use manifest::*;
 pub use package::*;
 pub use package_reader::*;
 
+/// Native directory-backed audit package.
+pub struct PackageDirectory<'a>(pub &'a Path);
+
+impl rcount_contract::package::AuditPackageSource for PackageDirectory<'_> {
+    type Error = RcountIoError;
+
+    fn read_package(&self) -> Result<(RcountManifest, RcountPackage), Self::Error> {
+        read_package_dir(self.0)
+    }
+
+    fn verify_source_index(&self) -> Result<Vec<SourceCheck>, Self::Error> {
+        verify_source_index(self.0)
+    }
+}
+
+/// Audit package backed by bytes admitted by the caller.
+pub struct PackageFileSource<'a>(pub &'a PackageFiles);
+
+impl rcount_contract::package::AuditPackageSource for PackageFileSource<'_> {
+    type Error = RcountIoError;
+
+    fn read_package(&self) -> Result<(RcountManifest, RcountPackage), Self::Error> {
+        read_package_files(self.0)
+    }
+
+    fn verify_source_index(&self) -> Result<Vec<SourceCheck>, Self::Error> {
+        verify_source_files(self.0)
+    }
+}
+
 #[cfg(test)]
 mod tests;

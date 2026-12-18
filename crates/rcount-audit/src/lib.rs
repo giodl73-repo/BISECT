@@ -7,7 +7,7 @@ use rcount_core::{
     KAPLAN_MARKOV_COMPARISON_METHOD_ID, MINERVA_BALLOT_POLLING_METHOD_ID, RAIRE_IRV_METHOD_ID,
     SOBA_OBSERVABLE_BALLOT_AUDIT_METHOD_ID, STRATIFIED_HYBRID_RLA_METHOD_ID,
 };
-use rcount_io::{read_package_dir, verify_source_index, RcountIoError, RcountManifest};
+use rcount_contract::package::{AuditPackageSource, RcountManifest, SourceCheck};
 use rcount_stats::{
     replay_bravo_ballot_polling, replay_fixed_bet_bounded_mean_martingale,
     replay_kaplan_markov_macro_bound, replay_kaplan_markov_taint_product,
@@ -24,8 +24,6 @@ pub const RCOUNT_AUDIT_TRANSCRIPT_VERSION: &str = "rcount-audit-transcript-v1";
 
 #[derive(Debug, Error)]
 pub enum RcountAuditError {
-    #[error("io error: {0}")]
-    Io(#[from] RcountIoError),
     #[error("core error: {0}")]
     Core(#[from] rcount_core::RcountCoreError),
     #[error("json error: {0}")]
@@ -134,22 +132,17 @@ pub fn replay_audit_algorithm_statistics(run: &AuditAlgorithmRun) -> AlgorithmRe
     }
 }
 
-pub fn verify_package_dir(dir: &Path) -> VerificationTranscript {
-    match read_package_dir(dir) {
-        Ok((manifest, package)) => verify_loaded_package(&manifest, &package, verify_source_index(dir)),
+/// Verify package records and source evidence supplied by a storage adapter.
+pub fn verify_audit_package(source: &impl AuditPackageSource) -> VerificationTranscript {
+    match source.read_package() {
+        Ok((manifest, package)) => {
+            verify_loaded_package(&manifest, &package, source.verify_source_index())
+        }
         Err(err) => package_read_failure(err),
     }
 }
 
-/// Verify selected package bytes with the same checks as the native directory command.
-pub fn verify_package_files(files: &rcount_io::PackageFiles) -> VerificationTranscript {
-    match rcount_io::read_package_files(files) {
-        Ok((manifest, package)) => verify_loaded_package(&manifest, &package, rcount_io::verify_source_files(files)),
-        Err(err) => package_read_failure(err),
-    }
-}
-
-fn package_read_failure(err: RcountIoError) -> VerificationTranscript {
+fn package_read_failure(err: impl std::fmt::Display) -> VerificationTranscript {
     VerificationTranscript {
         transcript_version: RCOUNT_AUDIT_TRANSCRIPT_VERSION.to_string(),
         verifier: "rcount-audit".to_string(),
@@ -647,16 +640,10 @@ fn rational_to_core(value: Rational) -> RationalValue {
     }
 }
 
-pub fn verify_and_write_transcript(dir: &Path) -> Result<VerificationTranscript, RcountAuditError> {
-    let transcript = verify_package_dir(dir);
-    write_verification_transcript(dir, &transcript)?;
-    Ok(transcript)
-}
-
 fn verify_loaded_package(
     manifest: &RcountManifest,
     package: &RcountPackage,
-    source_verification: Result<Vec<rcount_io::SourceCheck>, RcountIoError>,
+    source_verification: Result<Vec<SourceCheck>, impl std::fmt::Display>,
 ) -> VerificationTranscript {
     let package_hash = package_content_hash(package).unwrap_or_else(|err| format!("error:{err}"));
     let mut checks = Vec::new();
@@ -870,6 +857,11 @@ fn equation_id_for_core_error(err: &RcountCoreError) -> &'static str {
 }
 
 #[cfg(test)]
+fn verify_package_dir(dir: &Path) -> VerificationTranscript {
+    verify_audit_package(&rcount_io::PackageDirectory(dir))
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use rcount_core::{
@@ -904,6 +896,11 @@ mod tests {
         write_package_dir(tmp.path(), &manifest, &package).unwrap();
 
         let transcript = verify_package_dir(tmp.path());
+        let files = rcount_io::write_package_files(&manifest, &package).unwrap();
+        assert_eq!(
+            transcript,
+            verify_audit_package(&rcount_io::PackageFileSource(&files))
+        );
         assert_eq!(transcript.status, VerificationStatus::Pass);
         assert_eq!(transcript.checks.len(), 5);
         assert_eq!(

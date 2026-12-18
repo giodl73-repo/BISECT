@@ -3194,6 +3194,7 @@ dependencies = [
 name = "rcount-audit"
 version = "0.1.0"
 dependencies = [
+ "rcount-contract",
  "rcount-core",
  "rcount-io",
  "rcount-stats",
