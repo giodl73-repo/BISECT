@@ -1,9 +1,10 @@
-use rcount_audit::verify_and_write_transcript;
+use rcount_audit::{verify_audit_package, write_verification_transcript};
 use rcount_io::default_summary_basic_docs_dir;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let dir = default_summary_basic_docs_dir();
-    let transcript = verify_and_write_transcript(&dir)?;
+    let transcript = verify_audit_package(&rcount_io::PackageDirectory(&dir));
+    write_verification_transcript(&dir, &transcript)?;
     println!(
         "wrote {} with status {:?}",
         dir.join("transcripts")
