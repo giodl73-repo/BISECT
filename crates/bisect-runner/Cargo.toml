@@ -8,7 +8,7 @@ description = "bisect redistricting engine — recursive bisection runner extrac
 
 [dependencies]
 bisect-core      = { path = "../bisect-core" }
-bisect-data      = { path = "../bisect-data" }
+bisect-adjacency = { path = "../bisect-adjacency" }
 bisect-ensemble  = { path = "../bisect-ensemble" }
 bisect-ilp       = { path = "../bisect-ilp" }
 bisect-multiscale = { path = "../bisect-multiscale" }

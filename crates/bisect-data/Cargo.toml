@@ -7,7 +7,7 @@ license.workspace = true
 description = "Census data loading: TIGER shapefiles, adjacency graphs"
 
 [dependencies]
-bisect-core = { path = "../bisect-core" }
+bisect-adjacency = { path = "../bisect-adjacency" }
 rmath-core = { path = "../rmath-core" }
 anyhow.workspace = true
 serde.workspace = true

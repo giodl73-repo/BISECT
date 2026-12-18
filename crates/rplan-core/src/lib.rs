@@ -4,6 +4,16 @@ use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use thiserror::Error;
 
+mod codec;
+pub use codec::{
+    read_rctx_str, read_rplan_str, write_rctx_string, write_rplan_string, RplanIoError, RPLAN_V02,
+};
+
+mod document;
+mod lineage;
+pub use document::{RplanDocument, RplanMetadataV02, RplanProvenance};
+pub use lineage::{AlgorithmLineage, AuditError};
+
 pub const DISTRICT_PLAN_SCHEMA_VERSION: &str = "district-plan-v1";
 pub const RCTX_VERSION: &str = "0.1";
 

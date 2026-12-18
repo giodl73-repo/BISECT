@@ -184,11 +184,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
 
 [[package]]
+name = "bisect-adjacency"
+version = "0.1.0"
+dependencies = [
+ "thiserror 2.0.18",
+]
+
+[[package]]
 name = "bisect-analysis"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "bisect-core",
  "clap",
  "csv",
  "geo 0.28.0",
@@ -230,12 +236,10 @@ dependencies = [
  "bisect-column",
  "bisect-core",
  "bisect-data",
- "bisect-ensemble",
  "bisect-flow",
  "bisect-ilp",
  "bisect-local-search",
  "bisect-map",
- "bisect-multiscale",
  "bisect-pareto",
  "bisect-report",
  "bisect-runner",
@@ -256,7 +260,6 @@ dependencies = [
  "rayon",
  "reqwest",
  "rgraph-core",
- "rmath-core",
  "rplan-audit",
  "rplan-core",
  "rplan-io",
@@ -289,7 +292,7 @@ name = "bisect-column"
 version = "0.1.0"
 dependencies = [
  "rgraph-core",
- "rplan-audit",
+ "rplan-core",
  "serde",
  "serde_json",
  "sha2",
@@ -301,6 +304,8 @@ name = "bisect-core"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "bisect-geography",
+ "bisect-schedule",
  "csv",
  "rayon",
  "serde",
@@ -313,7 +318,7 @@ name = "bisect-data"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "bisect-core",
+ "bisect-adjacency",
  "csv",
  "geo 0.28.0",
  "geo-types 0.7.19",
@@ -352,7 +357,7 @@ name = "bisect-flow"
 version = "0.1.0"
 dependencies = [
  "rgraph-core",
- "rplan-audit",
+ "rplan-core",
  "serde",
  "serde_json",
  "sha2",
@@ -360,10 +365,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "bisect-geography"
+version = "0.1.0"
+
+[[package]]
 name = "bisect-ilp"
 version = "0.1.0"
 dependencies = [
- "bisect-core",
+ "bisect-schedule",
  "rgraph-core",
  "rplan-audit",
  "rplan-io",
@@ -378,7 +387,7 @@ name = "bisect-local-search"
 version = "0.1.0"
 dependencies = [
  "rgraph-core",
- "rplan-audit",
+ "rplan-core",
  "serde",
  "serde_json",
  "sha2",
@@ -409,7 +418,6 @@ dependencies = [
 name = "bisect-multiscale"
 version = "0.1.0"
 dependencies = [
- "bisect-ensemble",
  "rand",
  "rayon",
  "rgraph-core",
@@ -458,7 +466,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "base64",
- "bisect-core",
+ "bisect-geography",
  "chrono",
  "csv",
  "geo 0.28.0",
@@ -466,7 +474,6 @@ dependencies = [
  "geojson",
  "hex",
  "rplan-core",
- "rplan-io",
  "serde",
  "serde_json",
  "sha2",
@@ -479,8 +486,8 @@ dependencies = [
 name = "bisect-runner"
 version = "0.1.0"
 dependencies = [
+ "bisect-adjacency",
  "bisect-core",
- "bisect-data",
  "bisect-ensemble",
  "bisect-ilp",
  "bisect-multiscale",
@@ -498,6 +505,10 @@ dependencies = [
  "sha2",
  "tempfile",
 ]
+
+[[package]]
+name = "bisect-schedule"
+version = "0.1.0"
 
 [[package]]
 name = "bisect-smc"
@@ -529,7 +540,6 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "bisect-data",
- "bisect-report",
  "crossterm 0.28.1",
  "ratatui",
  "serde",
@@ -3397,7 +3407,6 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
- "rhist-core",
  "rhist-io",
  "serde",
  "serde_json",
@@ -3477,7 +3486,6 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
- "thiserror 2.0.18",
 ]
 
 [[package]]
@@ -3508,9 +3516,6 @@ name = "rplan-io"
 version = "0.1.0"
 dependencies = [
  "rplan-core",
- "serde",
- "serde_json",
- "thiserror 2.0.18",
 ]
 
 [[package]]
