@@ -8,6 +8,8 @@
 //! Outputs NDJSON with one JSON object per Pareto-optimal plan.
 //! Spec: docs/specs/2026-05-07-pareto-redistricting.md (Accepted, R2 avg 3.75/4)
 
+pub mod audit;
+
 use std::fs;
 use std::io::BufWriter;
 use std::path::PathBuf;
@@ -148,7 +150,7 @@ fn write_selected_frontier_package(
         .clone()
         .unwrap_or_else(|| format!("{}_pareto_{}_selected_{selected_index}", state_lower, year));
     let generated_at = bisect_report::now_iso8601();
-    let package = bisect_pareto::write_selected_frontier_package(
+    let package = audit::write_selected_frontier_package(
         result,
         selected_index,
         &context,
