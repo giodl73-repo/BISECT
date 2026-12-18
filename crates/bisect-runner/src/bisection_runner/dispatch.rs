@@ -297,7 +297,7 @@ pub fn run_all_splits_compact(
     let n = adjacency.len();
     // Build a lightweight AdjacencyGraph wrapper so select_compact_split can call subgraph_pp.
     // We only populate the geometry fields — adjacency/weights are borrowed from the caller.
-    let geom_graph = bisect_data::AdjacencyGraph {
+    let geom_graph = bisect_adjacency::AdjacencyGraph {
         adjacency: adjacency.to_vec(),
         vertex_weights: vertex_weights.to_vec(),
         edge_weights: edge_weights.clone(),
