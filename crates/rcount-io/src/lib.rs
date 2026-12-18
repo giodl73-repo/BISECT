@@ -2,13 +2,12 @@
 //! importers. Split into modules, all re-exported here to preserve the
 //! public API consumed by rcount-audit/district/cli.
 
-pub(crate) use rcount_core::{
-    package_content_hash, verify_jurisdiction_total, verify_package, AuditAlgorithmDecision,
-    AuditAlgorithmRun, AuditAssertion, AuditAssertionKind, AuditSamplingMode, BatchKind,
-    BatchManifest, Contest, CountStatus, RcountPackage, ReportingUnit, ReportingUnitKind,
-    Selection, SelectionKind, SelectionTotal, StatusEvent, Summary,
-    ATHENA_BALLOT_POLLING_METHOD_ID, MINERVA_BALLOT_POLLING_METHOD_ID, RCOUNT_VERSION,
-    SOURCE_HASH_PREFIX,
+pub(crate) use rcount_contract::{
+    package_content_hash, AuditAlgorithmDecision, AuditAlgorithmRun, AuditAssertion,
+    AuditAssertionKind, AuditSamplingMode, BatchKind, BatchManifest, Contest, CountStatus,
+    RcountPackage, ReportingUnit, ReportingUnitKind, Selection, SelectionKind, SelectionTotal,
+    StatusEvent, Summary, ATHENA_BALLOT_POLLING_METHOD_ID, MINERVA_BALLOT_POLLING_METHOD_ID,
+    RCOUNT_VERSION, SOURCE_HASH_PREFIX,
 };
 pub(crate) use serde::{Deserialize, Serialize};
 pub(crate) use serde_json::Value;
