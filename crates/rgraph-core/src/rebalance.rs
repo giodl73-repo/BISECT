@@ -88,7 +88,7 @@ fn is_connected_without(
         return false;
     }
 
-    rgraph_core::node_subset_connected(adj, &tracts)
+    crate::node_subset_connected(adj, &tracts)
         .expect("validated multiscale rebalance adjacency and subset")
 }
 
