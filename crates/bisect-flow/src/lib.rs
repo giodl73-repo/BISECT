@@ -123,8 +123,8 @@ impl FlowSummary {
         &self,
         producer_version: impl Into<String>,
         parent_plan_hashes: Vec<String>,
-    ) -> Result<rplan_audit::AlgorithmLineage, rplan_audit::AuditError> {
-        rplan_audit::AlgorithmLineage::new(
+    ) -> Result<rplan_core::AlgorithmLineage, rplan_core::AuditError> {
+        rplan_core::AlgorithmLineage::new(
             "bisect-flow",
             producer_version,
             self.method.clone(),

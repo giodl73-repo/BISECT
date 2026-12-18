@@ -292,7 +292,7 @@ name = "bisect-column"
 version = "0.1.0"
 dependencies = [
  "rgraph-core",
- "rplan-audit",
+ "rplan-core",
  "serde",
  "serde_json",
  "sha2",
@@ -357,7 +357,7 @@ name = "bisect-flow"
 version = "0.1.0"
 dependencies = [
  "rgraph-core",
- "rplan-audit",
+ "rplan-core",
  "serde",
  "serde_json",
  "sha2",
@@ -387,7 +387,7 @@ name = "bisect-local-search"
 version = "0.1.0"
 dependencies = [
  "rgraph-core",
- "rplan-audit",
+ "rplan-core",
  "serde",
  "serde_json",
  "sha2",
@@ -3490,7 +3490,6 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
- "thiserror 2.0.18",
 ]
 
 [[package]]

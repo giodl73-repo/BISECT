@@ -10,7 +10,9 @@ pub use codec::{
 };
 
 mod document;
+mod lineage;
 pub use document::{RplanDocument, RplanMetadataV02, RplanProvenance};
+pub use lineage::{AlgorithmLineage, AuditError};
 
 pub const DISTRICT_PLAN_SCHEMA_VERSION: &str = "district-plan-v1";
 pub const RCTX_VERSION: &str = "0.1";
