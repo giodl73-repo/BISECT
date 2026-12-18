@@ -1,0 +1,13 @@
+[package]
+name = "bisect-spanning"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Seeded graph spanning-tree sampling kernels"
+
+[package.metadata.bick]
+role = "kit"
+
+[dependencies]
+rand.workspace = true
