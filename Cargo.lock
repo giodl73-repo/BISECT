@@ -339,6 +339,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "bisect-data",
+ "bisect-spanning",
  "csv",
  "metis-core",
  "rand",
@@ -448,7 +449,7 @@ dependencies = [
 name = "bisect-pareto"
 version = "0.1.0"
 dependencies = [
- "bisect-ensemble",
+ "bisect-spanning",
  "rand",
  "rayon",
  "rgraph-core",
@@ -527,6 +528,13 @@ dependencies = [
  "serde_json",
  "sha2",
  "thiserror 2.0.18",
+]
+
+[[package]]
+name = "bisect-spanning"
+version = "0.1.0"
+dependencies = [
+ "rand",
 ]
 
 [[package]]

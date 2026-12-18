@@ -35,6 +35,7 @@ members = [
     "crates/bisect-tui",
     "crates/bisect-web",
     "crates/bisect-wasm",
+    "crates/bisect-spanning",
     "crates/bisect-ensemble",
     "crates/bisect-smc",
     "crates/bisect-pareto",
