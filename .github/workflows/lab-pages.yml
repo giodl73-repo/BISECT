@@ -55,7 +55,8 @@ jobs:
           "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps chromium
           PLAYWRIGHT_PACKAGE="$RUNNER_TEMP/browser/node_modules/playwright" \
             node scripts/web/check_research_browser.mjs site search-results.json
-          cargo run --locked --manifest-path charter-search-source/projects/search/Cargo.toml -- \
+          cp -R charter-search-source/projects/search "$RUNNER_TEMP/charter-search"
+          cargo +stable run --locked --manifest-path "$RUNNER_TEMP/charter-search/Cargo.toml" -- \
             web/research/search-plan.json search-results.json | tee search-report.json
       - uses: actions/upload-artifact@v4
         if: always()
