@@ -1,0 +1,271 @@
+[
+  {
+    "id": "national-verification",
+    "title": "Verify nationwide block assignments",
+    "type": "Evidence",
+    "states": [],
+    "years": [
+      "2000",
+      "2010",
+      "2020"
+    ],
+    "status": "Operational verification",
+    "summary": "Inspect the NRS v0.3 bundle for block assignments, population tolerance and connectivity across three Census cycles.",
+    "source": "docs/external/nrs-v0.3-national-verification/README.md#level-1-independent-artifact-verification",
+    "questions": [
+      "NRS v0.3 national verification",
+      "Where can I verify the nationwide block assignments for 2000, 2010 and 2020?",
+      "How were the national Census block assignments checked?",
+      "What has been independently verified?"
+    ]
+  },
+  {
+    "id": "certified-bisection",
+    "title": "What does certified bisection prove?",
+    "type": "Method",
+    "states": [],
+    "years": [],
+    "status": "Proof frontier",
+    "summary": "Read the objectives and proof requirements for exact optimality, including the boundary objective and canonical tie-break.",
+    "source": "docs/concepts/certified-recursive-bisection.md",
+    "questions": [
+      "Did BISECT prove that every district boundary was optimal?",
+      "Are all district maps mathematically optimal?"
+    ]
+  },
+  {
+    "id": "recursive-method",
+    "title": "How BISECT draws districts",
+    "type": "Method",
+    "states": [],
+    "years": [],
+    "status": "Algorithm overview",
+    "summary": "Follow how Census geography becomes a graph and how districts are split toward proportional population targets.",
+    "source": "README.md#how-it-works",
+    "questions": [
+      "How are the districts drawn?",
+      "Does BISECT use race or political data by default?"
+    ]
+  },
+  {
+    "id": "minnesota-rounds",
+    "title": "Watch Minnesota split into eight districts",
+    "type": "Map",
+    "states": [
+      "MN"
+    ],
+    "years": [],
+    "status": "Illustrated example",
+    "summary": "See the Minnesota map after each of three recursive splitting rounds.",
+    "source": "README.md#bisection-rounds--minnesota-8-districts-3-rounds",
+    "questions": [
+      "Where can I watch Minnesota split into eight districts?"
+    ]
+  },
+  {
+    "id": "alabama-rounds",
+    "title": "Watch Alabama split into seven districts",
+    "type": "Map",
+    "states": [
+      "AL"
+    ],
+    "years": [],
+    "status": "Illustrated example",
+    "summary": "See how the recursive method handles an odd number of districts.",
+    "source": "README.md#bisection-rounds--alabama-7-districts-3-rounds",
+    "questions": [
+      "How does Alabama get seven districts?"
+    ]
+  },
+  {
+    "id": "vermont-walkthrough",
+    "title": "Vermont 2020 walkthrough",
+    "type": "Walkthrough",
+    "states": [
+      "VT"
+    ],
+    "years": [
+      "2020"
+    ],
+    "status": "Reproduction guide",
+    "summary": "Run a one-district example and inspect the output and its provenance.",
+    "source": "examples/vermont-2020-walkthrough/README.md",
+    "questions": [
+      "How do I rerun the Vermont 2020 example?",
+      "Can I reproduce an example?"
+    ]
+  },
+  {
+    "id": "nc-seat-tallies",
+    "title": "Why North Carolina’s seat tallies changed",
+    "type": "Evidence",
+    "states": [
+      "NC"
+    ],
+    "years": [],
+    "status": "Controlled research comparison",
+    "summary": "Read how the documented comparison changes recursion structure and how that affects seat tallies under the election overlay.",
+    "source": "docs/show/researcher-brief.md#structure-dominates-the-nc-story",
+    "questions": [
+      "Why did North Carolina seat totals change when you changed how the districts were split?",
+      "What did the North Carolina 7–7 and 5–9 comparison show?"
+    ]
+  },
+  {
+    "id": "ri-adjacent-swaps",
+    "title": "Rhode Island adjacent-swap experiment",
+    "type": "Evidence",
+    "states": [
+      "RI"
+    ],
+    "years": [
+      "2020"
+    ],
+    "status": "Bounded experiment",
+    "summary": "Inspect the adjacent two-block exchanges and their retained stopping states.",
+    "source": "docs/experiments/ri-adjacent-swaps-2020/README.md",
+    "questions": [
+      "Did swapping blocks reduce county splits in Rhode Island?"
+    ]
+  },
+  {
+    "id": "subdivision-audit",
+    "title": "County and tract split counts",
+    "type": "Evidence",
+    "states": [],
+    "years": [
+      "2000",
+      "2010",
+      "2020"
+    ],
+    "status": "Operational verification",
+    "summary": "Find the national county and tract audit and its Census-vintage interpretation.",
+    "source": "docs/external/nrs-v0.3-national-verification/README.md#level-1-independent-artifact-verification",
+    "questions": [
+      "How many counties or Census tracts were split?"
+    ]
+  },
+  {
+    "id": "national-replay",
+    "title": "Replay nationwide assignments",
+    "type": "Walkthrough",
+    "states": [],
+    "years": [
+      "2000",
+      "2010",
+      "2020"
+    ],
+    "status": "Full replay instructions",
+    "summary": "Find the Level 2 commands, inputs, and expected national counts for a fresh data replay.",
+    "source": "docs/external/nrs-v0.3-national-verification/README.md#level-2-full-national-replay",
+    "questions": [
+      "How do I regenerate all three national Census runs?"
+    ]
+  },
+  {
+    "id": "compactness",
+    "title": "Compactness compared with enacted maps",
+    "type": "Evidence",
+    "states": [],
+    "years": [
+      "2020"
+    ],
+    "status": "Historical tract-level analysis",
+    "summary": "Find the Polsby–Popper comparison and the limits on citing the legacy result.",
+    "source": "docs/show/researcher-brief.md#headline-metrics-how-to-cite",
+    "questions": [
+      "Were the 2020 maps more compact than enacted maps?"
+    ]
+  },
+  {
+    "id": "qgis",
+    "title": "Open editable maps in QGIS",
+    "type": "Map",
+    "states": [],
+    "years": [],
+    "status": "Publication guide",
+    "summary": "Find the publication pilot for inspecting editable maps and offline atlas packages.",
+    "source": "docs/PUBLICATION_QUICKSTART.md",
+    "questions": [
+      "Can I download a map and open it offline in QGIS?"
+    ]
+  },
+  {
+    "id": "algorithm-explorer",
+    "title": "Compare algorithm settings",
+    "type": "Walkthrough",
+    "states": [],
+    "years": [],
+    "status": "Reproduction guide",
+    "summary": "Run controlled comparisons across recursion structure, edge weights, and search settings.",
+    "source": "docs/quickstart/quickstart-algorithm-explorer.md",
+    "questions": [
+      "How can I change one algorithm setting and compare the maps?"
+    ]
+  },
+  {
+    "id": "lab-catalog",
+    "title": "Explore saved laboratory experiments",
+    "type": "Walkthrough",
+    "states": [],
+    "years": [],
+    "status": "Saved experiment guide",
+    "summary": "Learn how saved configurations, map downloads, comparisons, and missing settings work.",
+    "source": "docs/guides/precomputed-laboratory.md",
+    "questions": [
+      "How can I inspect saved districting experiments?"
+    ]
+  },
+  {
+    "id": "research-papers",
+    "title": "Browse BISECT research papers",
+    "type": "Paper",
+    "states": [],
+    "years": [],
+    "status": "Research index",
+    "summary": "Browse the project’s papers by track, including algorithm design, compactness, validation, and population counting.",
+    "source": "README.md#research-papers",
+    "questions": [
+      "Where are the redistricting research papers?"
+    ]
+  },
+  {
+    "id": "research-brief",
+    "title": "BISECT research briefing",
+    "type": "Evidence",
+    "states": [],
+    "years": [],
+    "status": "Reader guide",
+    "summary": "Start with the documented findings, comparisons, citation guidance, and links to underlying evidence.",
+    "source": "docs/show/researcher-brief.md",
+    "questions": [
+      "What should a journalist read first?"
+    ]
+  },
+  {
+    "id": "implementer-brief",
+    "title": "BISECT implementation briefing",
+    "type": "Method",
+    "states": [],
+    "years": [],
+    "status": "Developer guide",
+    "summary": "Find the algorithm layers, underlying software packages, and verification and proof entry points.",
+    "source": "docs/show/implementer-brief.md",
+    "questions": [
+      "How is the algorithm implemented in Rust?"
+    ]
+  },
+  {
+    "id": "portable-data",
+    "title": "Get Census data for a local run",
+    "type": "Walkthrough",
+    "states": [],
+    "years": [],
+    "status": "Data setup guide",
+    "summary": "Set up the portable data vault and find the workflow for fresh Census inputs.",
+    "source": "docs/PORTABLE_DATA.md",
+    "questions": [
+      "Where do I get the census data to run BISECT?"
+    ]
+  }
+]

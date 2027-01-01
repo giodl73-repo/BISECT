@@ -1,0 +1,164 @@
+{
+  "schema": "charter.search-plan.v1",
+  "window": 3,
+  "cases": [
+    {
+      "id": "verification-name",
+      "query": "NRS v0.3 national verification",
+      "expect": {
+        "kind": "ranked",
+        "ids": [
+          "national-verification"
+        ],
+        "within": 1
+      }
+    },
+    {
+      "id": "verification-question",
+      "query": "Where can I verify the nationwide block assignments for 2000, 2010 and 2020?",
+      "expect": {
+        "kind": "ranked",
+        "ids": [
+          "national-verification"
+        ],
+        "within": 3
+      }
+    },
+    {
+      "id": "verification-new",
+      "query": "What has been independently verified?",
+      "expect": {
+        "kind": "ranked",
+        "ids": [
+          "national-verification"
+        ],
+        "within": 3
+      }
+    },
+    {
+      "id": "vermont",
+      "query": "How do I rerun the Vermont 2020 example?",
+      "expect": {
+        "kind": "ranked",
+        "ids": [
+          "vermont-walkthrough"
+        ],
+        "within": 3
+      }
+    },
+    {
+      "id": "proof",
+      "query": "Did BISECT prove that every district boundary was optimal?",
+      "expect": {
+        "kind": "ranked",
+        "ids": [
+          "certified-bisection"
+        ],
+        "within": 3
+      }
+    },
+    {
+      "id": "minnesota",
+      "query": "Where can I watch Minnesota split into eight districts?",
+      "expect": {
+        "kind": "ranked",
+        "ids": [
+          "minnesota-rounds"
+        ],
+        "within": 3
+      }
+    },
+    {
+      "id": "north-carolina",
+      "query": "Why did North Carolina seat totals change when you changed how the districts were split?",
+      "expect": {
+        "kind": "ranked",
+        "ids": [
+          "nc-seat-tallies"
+        ],
+        "within": 3
+      }
+    },
+    {
+      "id": "compactness-new",
+      "query": "Did the enacted plans score lower on Polsby–Popper in 2020?",
+      "expect": {
+        "kind": "ranked",
+        "ids": [
+          "compactness"
+        ],
+        "within": 3
+      }
+    },
+    {
+      "id": "rhode-island-new",
+      "query": "Which Rhode Island experiment tried two-block exchanges?",
+      "expect": {
+        "kind": "ranked",
+        "ids": [
+          "ri-adjacent-swaps"
+        ],
+        "within": 3
+      }
+    },
+    {
+      "id": "paper",
+      "query": "Where are the redistricting research papers?",
+      "expect": {
+        "kind": "ranked",
+        "ids": [
+          "research-papers"
+        ],
+        "within": 3
+      }
+    },
+    {
+      "id": "vermont-filter",
+      "query": "Vermont 2020 walkthrough",
+      "filters": {
+        "state": "VT",
+        "year": "2020",
+        "type": "Walkthrough"
+      },
+      "expect": {
+        "kind": "ranked",
+        "ids": [
+          "vermont-walkthrough"
+        ],
+        "within": 1
+      }
+    },
+    {
+      "id": "incompatible",
+      "query": "Vermont 2020 walkthrough",
+      "filters": {
+        "state": "RI"
+      },
+      "expect": {
+        "kind": "empty"
+      }
+    },
+    {
+      "id": "unknown",
+      "query": "Zyglorb Quasarplex",
+      "expect": {
+        "kind": "empty"
+      }
+    },
+    {
+      "id": "minnesota-alabama",
+      "query": "split into districts",
+      "filters": {
+        "type": "Map"
+      },
+      "expect": {
+        "kind": "distinct",
+        "ids": [
+          "minnesota-rounds",
+          "alabama-rounds"
+        ],
+        "within": 3
+      }
+    }
+  ]
+}

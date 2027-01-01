@@ -27,6 +27,11 @@ repository-local review panels.
 
 ## Show someone (start here)
 
+Search the [BISECT research site](https://giodl73-repo.github.io/BISECT/) for maps,
+findings, verification evidence, and walkthroughs. The
+[laboratory](https://giodl73-repo.github.io/BISECT/laboratory/) includes the saved
+2020 pilot results and a downloadable comparison table.
+
 New computer or removable data drive: [portable data setup](docs/PORTABLE_DATA.md).
 Editable maps and offline atlas packages: [QGIS publication pilot](docs/PUBLICATION_QUICKSTART.md).
 
@@ -35,7 +40,7 @@ maintainer tour:
 
 | Audience | Path | Time |
 |---|---|---|
-| **Election researcher / journalist** | [SHOWCASE.md](SHOWCASE.md) → [researcher brief](docs/show/researcher-brief.md) → [dashboards](https://giodl73-repo.github.io/BISECT/) | 15–25 min |
+| **Election researcher / journalist** | [Research search](https://giodl73-repo.github.io/BISECT/) or [researcher brief](docs/show/researcher-brief.md) | 15–25 min |
 | **Algorithm implementer** | [SHOWCASE.md](SHOWCASE.md) → [implementer brief](docs/show/implementer-brief.md) → [algorithm explorer](docs/quickstart/quickstart-algorithm-explorer.md) | 20–40 min |
 | **Either, hands-on** | [Vermont 2020 walkthrough](examples/vermont-2020-walkthrough/README.md) | 2–5 min after build |
 | **Experiment laboratory** | [Local web UI](docs/guides/web-laboratory.md): state and national runs, dimension controls, maps and comparisons | Start with `scripts/web/start_lab.ps1` |

@@ -21,5 +21,27 @@ fixture checkout attributes in this change.
 Reviewer and review date: Automated portfolio verification, December 2026.
 Environment: Windows with Cargo and Node.js.
 Decision and open evidence: The local package and saved-map checks passed.
-The public laboratory route returned HTTP 404 during this check. The
-Vermont walkthrough and its data acquisition remain separate exercises.
+At that revision the public laboratory route returned HTTP 404. The Vermont
+walkthrough and its data acquisition remain separate exercises.
+
+## Research discovery
+
+Guide: https://giodl73-repo.github.io/BISECT/
+
+| Requirement | Fixture and steps | Expected outcome |
+| --- | --- | --- |
+| Find evidence | Open the research homepage at mobile width. Search for nationwide block verification in your own words and open the verifier bundle. | The bundle appears in the first three hits. Its source identifies what population and connectivity checks establish. |
+| Recover from an empty search | Search for the Vermont 2020 walkthrough and select Rhode Island. Clear the query and filters. | The incompatible state produces an empty result. Clearing restores the browseable catalog. |
+| Inspect a saved experiment | Open the laboratory, find the Rhode Island pilot rows, and download the CSV. | The pilot shows all 32 saved state-structure results and the CSV preserves the published fields. |
+
+The [browser capture](scripts/web/check_research_browser.mjs) opens a staged
+site below `/BISECT/`, exercises the keyboard and mobile layout, and
+records the displayed results for the [reader questions](web/research/search-plan.json).
+The [Pages workflow](.github/workflows/lab-pages.yml) runs CHARTER SEARCH on
+that capture and retains both the raw observations and report with the tested
+revision. The browser task also checks the CSV download and the catalog
+available when JavaScript is disabled.
+
+Open evidence: Have an independent reader find the national bundle, open
+the source, and describe what it establishes. Record their wording, first
+useful click, and any friction.

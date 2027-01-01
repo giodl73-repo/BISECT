@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find BISECT redistricting maps, research findings, verification evidence, and reproducible walkthroughs.">
+  <title>BISECT Research</title>
+  <link rel="stylesheet" href="./research.css">
+  <script type="module" src="./research.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./">BISECT <span>Research</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#research">Find research</a>
+        <a href="./laboratory/">Laboratory</a>
+        <a href="https://github.com/giodl73-repo/BISECT">Source</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="hero">
+      <div class="shell hero-inner">
+        <div>
+          <h1>How are districts drawn?</h1>
+          <p>Explore BISECT’s redistricting maps, inspect what the experiments establish, and follow the evidence back to its source.</p>
+          <a class="primary" href="#research">Find research</a>
+        </div>
+        <figure>
+          <img src="./minnesota.png" alt="Minnesota divided into eight numbered regions after three rounds of recursive bisection" width="1804" height="2090">
+          <figcaption><a href="?q=Minnesota+split+into+eight+districts#research">Minnesota after three splitting rounds →</a></figcaption>
+        </figure>
+      </div>
+    </div>
+    <section id="research" class="shell research" aria-labelledby="research-heading">
+      <h2 id="research-heading">Find research</h2>
+      <form id="search" role="search" action="#research" hidden>
+        <label for="query">Search by question or keyword</label>
+        <div class="search-row">
+          <input type="search" id="query" name="q" placeholder="How can I verify the nationwide maps?">
+          <button class="primary" type="submit">Search</button>
+        </div>
+        <div class="filters">
+          <label>Type <select name="type"><option value="">All types</option></select></label>
+          <label>State <select name="state"><option value="">All states</option></select></label>
+          <label>Census year <select name="year"><option value="">All years</option></select></label>
+        </div>
+      </form>
+      <nav class="questions" aria-label="Example questions">
+        <a href="?q=How+are+the+districts+drawn%3F#research">How are the districts drawn?</a>
+        <a href="?q=What+has+been+independently+verified%3F#research">What has been independently verified?</a>
+        <a href="?q=Can+I+reproduce+an+example%3F#research">Can I reproduce an example?</a>
+      </nav>
+      <p id="search-status" role="status"></p>
+      <a id="reset" href="./#research" hidden>Clear search and filters</a>
+      <ul id="results" class="cards"><!-- catalog --></ul>
+    </section>
+  </main>
+  <footer class="shell"><a href="https://github.com/giodl73-repo/BISECT/blob/main/SHOWCASE.md">Research showcase and citation guidance</a></footer>
+</body>
+</html>
