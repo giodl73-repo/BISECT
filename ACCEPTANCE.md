@@ -33,6 +33,7 @@ Guide: https://giodl73-repo.github.io/BISECT/
 | Find evidence | Open the research homepage at mobile width. Search for nationwide block verification in your own words and open the verifier bundle. | The bundle appears in the first three hits. Its source identifies what population and connectivity checks establish. |
 | Recover from an empty search | Search for the Vermont 2020 walkthrough and select Rhode Island. Clear the query and filters. | The incompatible state produces an empty result. Clearing restores the browseable catalog. |
 | Inspect a saved experiment | Open the laboratory, find the Rhode Island pilot rows, and download the CSV. | The pilot shows all 32 saved state-structure results and the CSV preserves the published fields. |
+| Find and distinguish papers | Browse papers, search for U.21, then search for prison gerrymandering. | U.21 ranks first and links its PDF with the index's evidence note. D.6 and N.1 both appear with visible paper codes. |
 
 The [browser capture](scripts/web/check_research_browser.mjs) opens a staged
 site below `/BISECT/`, exercises the keyboard and mobile layout, and

@@ -21,11 +21,15 @@ export function indexCatalog(records) {
 
 export function findResearch(index, text, filters) {
   const query = [...new Set(tokens(text))];
+  const codes = new Set((text.toUpperCase().match(/\b[A-Z]\.\d+\b/g) ?? []));
   return index.flatMap(({ record, title, questions, body }) => {
     if ((filters.type && record.type !== filters.type)
       || (filters.state && !record.states.includes(filters.state))
       || (filters.year && !record.years.includes(filters.year))) return [];
-    if (!text.trim()) return [{ record, score: 0 }];
+    if (!text.trim()) {
+      return record.paperCode && !filters.type ? [] : [{ record, score: 0 }];
+    }
+    if (codes.has(record.paperCode)) return [{ record, score: 10 }];
     const matched = overlap(query, body);
     if (matched < Math.max(1, Math.ceil(query.length * .55))) return [];
     const bestQuestion = Math.max(0, ...questions.map(question => {
@@ -48,10 +52,11 @@ function escapeText(text) {
 }
 
 export function resultCard(record) {
-  const label = [record.type, record.status, ...record.states, ...record.years].join(' · ');
+  const label = [record.paperCode || record.type, record.status, ...record.states, ...record.years].join(' · ');
+  const summary = record.summary ? `<p>${escapeText(record.summary)}</p>` : '';
   return `<li data-id="${escapeText(record.id)}" data-type="${escapeText(record.type)}" data-state="${escapeText(record.states.join(' '))}" data-year="${escapeText(record.years.join(' '))}">
     <p class="kind">${escapeText(label)}</p>
     <h3><a href="${escapeText(sourceLink(record.source))}">${escapeText(record.title)}</a></h3>
-    <p>${escapeText(record.summary)}</p>
+    ${summary}
   </li>`;
 }

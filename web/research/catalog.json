@@ -228,7 +228,7 @@
     "years": [],
     "status": "Research index",
     "summary": "Browse the project’s papers by track, including algorithm design, compactness, validation, and population counting.",
-    "source": "README.md#research-papers",
+    "source": "docs/PAPERS.md",
     "questions": [
       "Where are the redistricting research papers?"
     ]
