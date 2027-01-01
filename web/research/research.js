@@ -4,7 +4,11 @@ const form = document.querySelector('#search');
 const status = document.querySelector('#search-status');
 const results = document.querySelector('#results');
 const reset = document.querySelector('#reset');
-const names = { AL: 'Alabama', MN: 'Minnesota', NC: 'North Carolina', RI: 'Rhode Island', VT: 'Vermont' };
+const names = {
+  AL: 'Alabama', AZ: 'Arizona', CA: 'California', CT: 'Connecticut', KY: 'Kentucky',
+  MN: 'Minnesota', NC: 'North Carolina', NE: 'Nebraska', RI: 'Rhode Island',
+  SC: 'South Carolina', VT: 'Vermont', WI: 'Wisconsin',
+};
 const facetNames = ['type', 'state', 'year'];
 
 function addOptions(select, values, label = value => value) {

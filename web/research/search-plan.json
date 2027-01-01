@@ -3,6 +3,41 @@
   "window": 3,
   "cases": [
     {
+      "id": "county-lines",
+      "query": "Which plans cut across county lines?",
+      "expect": {"kind": "ranked", "ids": ["subdivision-audit"], "within": 3}
+    },
+    {
+      "id": "minnesota-lines",
+      "query": "Can I see how the lines were drawn in Minnesota?",
+      "expect": {"kind": "ranked", "ids": ["minnesota-rounds"], "within": 3}
+    },
+    {
+      "id": "equal-population",
+      "query": "How do I check if the Congressional districts have equal population?",
+      "expect": {"kind": "ranked", "ids": ["national-verification"], "within": 3}
+    },
+    {
+      "id": "claim-boundary",
+      "query": "Do these maps prove gerrymandering was eliminated?",
+      "expect": {"kind": "ranked", "ids": ["research-brief"], "within": 3}
+    },
+    {
+      "id": "election-inputs",
+      "query": "Does the algorithm look at election returns?",
+      "expect": {"kind": "ranked", "ids": ["recursive-method"], "within": 3}
+    },
+    {
+      "id": "local-data",
+      "query": "What data do I need to run this on my computer?",
+      "expect": {"kind": "ranked", "ids": ["portable-data"], "within": 3}
+    },
+    {
+      "id": "wisconsin-pilot",
+      "query": "Can I see the files behind the Wisconsin pilot?",
+      "expect": {"kind": "ranked", "ids": ["family-pilot"], "within": 3}
+    },
+    {
       "id": "verification-name",
       "query": "NRS v0.3 national verification",
       "expect": {

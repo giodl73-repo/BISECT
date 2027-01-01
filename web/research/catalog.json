@@ -16,7 +16,8 @@
       "NRS v0.3 national verification",
       "Where can I verify the nationwide block assignments for 2000, 2010 and 2020?",
       "How were the national Census block assignments checked?",
-      "What has been independently verified?"
+      "What has been independently verified?",
+      "How do I check if congressional districts have equal population?"
     ]
   },
   {
@@ -44,7 +45,8 @@
     "source": "README.md#how-it-works",
     "questions": [
       "How are the districts drawn?",
-      "Does BISECT use race or political data by default?"
+      "Does BISECT use race or political data by default?",
+      "Does the algorithm use election returns to draw district lines?"
     ]
   },
   {
@@ -59,7 +61,8 @@
     "summary": "See the Minnesota map after each of three recursive splitting rounds.",
     "source": "README.md#bisection-rounds--minnesota-8-districts-3-rounds",
     "questions": [
-      "Where can I watch Minnesota split into eight districts?"
+      "Where can I watch Minnesota split into eight districts?",
+      "How were the district lines drawn in Minnesota?"
     ]
   },
   {
@@ -142,7 +145,8 @@
     "summary": "Find the national county and tract audit and its Census-vintage interpretation.",
     "source": "docs/external/nrs-v0.3-national-verification/README.md#level-1-independent-artifact-verification",
     "questions": [
-      "How many counties or Census tracts were split?"
+      "How many counties or Census tracts were split?",
+      "Which plans cut across county lines?"
     ]
   },
   {
@@ -239,7 +243,8 @@
     "summary": "Start with the documented findings, comparisons, citation guidance, and links to underlying evidence.",
     "source": "docs/show/researcher-brief.md",
     "questions": [
-      "What should a journalist read first?"
+      "What should a journalist read first?",
+      "Do the maps prove gerrymandering was eliminated?"
     ]
   },
   {
@@ -265,7 +270,22 @@
     "summary": "Set up the portable data vault and find the workflow for fresh Census inputs.",
     "source": "docs/PORTABLE_DATA.md",
     "questions": [
-      "Where do I get the census data to run BISECT?"
+      "Where do I get the census data to run BISECT?",
+      "What data do I need to run BISECT on my computer?"
+    ]
+  },
+  {
+    "id": "family-pilot",
+    "title": "2020 algorithm-family pilot",
+    "type": "Evidence",
+    "states": ["AZ", "CA", "CT", "KY", "NE", "RI", "SC", "WI"],
+    "years": ["2020"],
+    "status": "Bounded experiment",
+    "summary": "Inspect the pilot’s state-level evidence packages, graph validity checks, and comparisons across four districting structures.",
+    "source": "docs/experiments/neutral-algorithm-family-bakeoff-pilot-2020/README.md",
+    "questions": [
+      "Where can I find the files behind the Wisconsin pilot?",
+      "Which states were included in the algorithm family pilot?"
     ]
   }
 ]
