@@ -3,6 +3,36 @@
   "window": 3,
   "cases": [
     {
+      "id": "paper-exact-code",
+      "query": "Find the U.21 PDF",
+      "filters": {"type": "Paper"},
+      "expect": {"kind": "ranked", "ids": ["paper-u.21"], "within": 1}
+    },
+    {
+      "id": "paper-natural-question",
+      "query": "Which paper describes the federal Huntington-Hill method?",
+      "filters": {"type": "Paper"},
+      "expect": {"kind": "ranked", "ids": ["paper-j.1"], "within": 1}
+    },
+    {
+      "id": "paper-same-topic",
+      "query": "Prison gerrymandering",
+      "filters": {"type": "Paper"},
+      "expect": {"kind": "distinct", "ids": ["paper-d.6", "paper-n.1"], "within": 3}
+    },
+    {
+      "id": "paper-incompatible-type",
+      "query": "U.21",
+      "filters": {"type": "Map"},
+      "expect": {"kind": "empty"}
+    },
+    {
+      "id": "paper-review-posture",
+      "query": "Where is the study protocol for the user survey?",
+      "filters": {"type": "Paper"},
+      "expect": {"kind": "ranked", "ids": ["paper-c.6"], "within": 1}
+    },
+    {
       "id": "county-lines",
       "query": "Which plans cut across county lines?",
       "expect": {"kind": "ranked", "ids": ["subdivision-audit"], "within": 3}

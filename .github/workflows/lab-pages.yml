@@ -8,6 +8,8 @@ on:
       - '.github/workflows/lab-pages.yml'
       - 'docs/experiments/neutral-algorithm-family-bakeoff-pilot-2020/cell-summary.csv'
       - 'docs/figures/minnesota_round_3.png'
+      - 'docs/PAPERS.md'
+      - 'docs/papers/**'
   workflow_dispatch:
     inputs:
       release_tag:

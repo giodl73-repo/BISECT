@@ -3,7 +3,9 @@
 207 indexed papers across 23 active tracks (A--X, excluding H). PDFs open
 directly from the links below. LaTeX sources are in
 [`research/tracks/`](../research/tracks/), with each series in its own track
-subdirectory. Every indexed row currently links a compiled PDF.
+subdirectory. Every indexed row currently links a compiled PDF. The
+[research site](https://giodl73-repo.github.io/BISECT/?type=Paper#research)
+indexes these titles, paper codes, and notes.
 
 Papers are organised by the question they answer. Each paper's series code is shown for cross-reference. To recompile: `cd research && make docs`
 

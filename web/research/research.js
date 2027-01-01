@@ -4,6 +4,7 @@ const form = document.querySelector('#search');
 const status = document.querySelector('#search-status');
 const results = document.querySelector('#results');
 const reset = document.querySelector('#reset');
+const paperNote = document.querySelector('#paper-note');
 const names = {
   AL: 'Alabama', AZ: 'Arizona', CA: 'California', CT: 'Connecticut', KY: 'Kentucky',
   MN: 'Minnesota', NC: 'North Carolina', NE: 'Nebraska', RI: 'Rhode Island',
@@ -42,6 +43,7 @@ async function start() {
     }
     const found = findResearch(index, query, filters);
     results.innerHTML = found.map(resultCard).join('');
+    paperNote.hidden = !found.some(record => record.paperCode);
     status.textContent = found.length
       ? `${found.length} ${found.length === 1 ? 'result' : 'results'}`
       : 'No results. Try fewer keywords or clear a filter.';

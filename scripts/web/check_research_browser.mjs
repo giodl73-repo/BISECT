@@ -51,6 +51,15 @@ try {
   assert.equal(await input.inputValue(), '');
   assert.ok(await page.locator('#results li').count() >= 15);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.getByRole('link', { name: 'Browse papers', exact: true }).click();
+  await page.locator('#paper-note').waitFor();
+  const paperCount = await page.locator('#results li[data-id^="paper-"]').count();
+  assert.ok(paperCount > 0);
+  await input.fill('U.21');
+  await input.press('Enter');
+  const paper = page.locator('#results li').first();
+  assert.match(await paper.getByRole('link').getAttribute('href'), /\/docs\/papers\/U\.21\+[^/]+\.pdf$/);
+  assert.match(await paper.textContent(), /exact State proof pending/);
   await page.getByRole('link', { name: 'Laboratory', exact: true }).click();
   assert.equal(await page.getByRole('table').locator('tbody tr').count(), 32);
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download the full CSV' }).click()]);
