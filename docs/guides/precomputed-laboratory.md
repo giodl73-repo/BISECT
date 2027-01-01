@@ -102,15 +102,15 @@ scripts/web/package_catalog.ps1
 
 The package script creates `dist/lab-catalog.tar.gz` and a SHA-256 sidecar. Upload
 that archive as a GitHub Release asset after reviewing its contents. Set the
-repository's Pages source to GitHub Actions. Manually run Publish precomputed
-laboratory with the release tag, archive filename and expected archive hash,
-plus the branch/commit and directory containing the existing static site.
-The default source is `gh-pages` at its root; for a site sourced from `main/docs`,
-use `main` and `docs`. Confirm the current source in repository Pages settings.
-The workflow requires that source to contain `index.html`, preserves its files,
-and replaces only its `laboratory/` directory with this catalog. The viewer is
-published at the project site's `/laboratory/` URL. If the source ref is absent,
-publication fails before deployment; no existing site is replaced.
+repository's Pages source to GitHub Actions. Run **BISECT research site** with
+the release tag, archive filename, and expected archive hash to publish that
+catalog at `/laboratory/`. Supply those inputs again on later deployments
+that should keep the interactive catalog. A run without them publishes the
+bundled 2020 pilot table and CSV at that route.
+
+The workflow builds the research homepage from `web/research/`. If you need
+to reuse a separate static site, supply its ref and the directory containing
+`index.html` as the optional existing site inputs.
 The workflow verifies the archive, rejects links and unsafe extraction paths,
 checks assets and coverage, and deploys the static Pages artifact. Browser code
 contains no GitHub token. Computation, release upload and public deployment are
